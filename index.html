@@ -1,0 +1,4312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Winter Vocabulary Wonderland</title>
+<style>
+  :root {
+    --ice-bg: #081529;
+    --ice-mid: #102744;
+    --frost-bg: rgba(16, 38, 68, 0.52);
+    --frost-bg-strong: rgba(12, 28, 52, 0.82);
+    --frost-border: rgba(205, 238, 255, 0.44);
+    --frost-highlight: rgba(255, 255, 255, 0.24);
+    --text-main: #f4fbff;
+    --text-soft: #cde8ff;
+    --gold: #ffd86b;
+    --gold-deep: #e6a82e;
+    --mint: #7ef2c4;
+    --rose: #ff8598;
+    --sky: #8ad8ff;
+    --shadow-frost: 0 12px 36px rgba(3, 12, 28, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.34);
+    --radius-lg: 20px;
+    --radius-md: 16px;
+    --radius-pill: 999px;
+  }
+
+  * {
+    box-sizing: border-box;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    font-family: "Segoe UI", "Trebuchet MS", system-ui, -apple-system, sans-serif;
+    background: radial-gradient(ellipse at 50% 0%, #1b3d6b 0%, #0b1c36 55%, #050d1c 100%);
+    color: var(--text-main);
+  }
+
+  #ambientSnow {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  /* Frosted Glass Utility */
+  .frost-panel {
+    background: linear-gradient(145deg, rgba(215, 240, 255, 0.2), rgba(16, 38, 70, 0.6));
+    backdrop-filter: blur(16px) saturate(145%);
+    -webkit-backdrop-filter: blur(16px) saturate(145%);
+    border: 1.5px solid var(--frost-border);
+    box-shadow: var(--shadow-frost);
+    position: relative;
+  }
+  .frost-panel::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background:
+      radial-gradient(circle at 0% 0%, rgba(255, 255, 255, 0.26), transparent 40%),
+      radial-gradient(circle at 100% 100%, rgba(165, 225, 255, 0.18), transparent 42%);
+  }
+
+  /* App Shell */
+  #app {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Sleek Single-Row Top Frosted Bar */
+  .top-bar {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 6px 12px;
+    margin: 6px 8px 4px;
+    border-radius: 18px;
+    z-index: 30;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+  .brand-icon {
+    font-size: 21px;
+    filter: drop-shadow(0 0 8px rgba(138, 216, 255, 0.8));
+  }
+  .brand-text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.08;
+  }
+  .brand-title {
+    font-weight: 800;
+    font-size: 14px;
+    letter-spacing: 0.2px;
+    color: #fff;
+    white-space: nowrap;
+  }
+  .brand-topic {
+    font-size: 11px;
+    color: var(--gold);
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 145px;
+  }
+
+  .step-nav {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: nowrap;
+    justify-content: center;
+  }
+
+  .nav-btn {
+    appearance: none;
+    border: 1.5px solid rgba(205, 238, 255, 0.28);
+    background: rgba(15, 34, 62, 0.44);
+    color: var(--text-soft);
+    padding: 6px 11px;
+    border-radius: var(--radius-pill);
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: transform 0.18s ease, background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    white-space: nowrap;
+  }
+  .nav-btn:hover {
+    background: rgba(138, 216, 255, 0.22);
+    border-color: rgba(255, 255, 255, 0.55);
+    color: #fff;
+    transform: translateY(-1px);
+  }
+  .nav-btn.active {
+    background: linear-gradient(135deg, rgba(122, 206, 255, 0.44), rgba(74, 152, 232, 0.58));
+    border-color: #d9f3ff;
+    color: #fff;
+    box-shadow: 0 0 16px rgba(122, 206, 255, 0.45), inset 0 1px 0 rgba(255,255,255,0.5);
+  }
+  .nav-btn .check-badge {
+    display: none;
+    color: var(--mint);
+    font-size: 11px;
+  }
+  .nav-btn.completed .check-badge {
+    display: inline;
+  }
+
+  .top-actions {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .icon-btn {
+    appearance: none;
+    border: 1.5px solid rgba(205, 238, 255, 0.34);
+    background: rgba(16, 38, 68, 0.54);
+    color: #fff;
+    padding: 6px 10px;
+    border-radius: var(--radius-pill);
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: all 0.18s ease;
+    white-space: nowrap;
+  }
+  .icon-btn:hover {
+    background: rgba(138, 216, 255, 0.28);
+    border-color: rgba(255, 255, 255, 0.65);
+    transform: translateY(-1px);
+  }
+  .icon-btn.gold {
+    background: linear-gradient(135deg, rgba(255, 216, 107, 0.28), rgba(230, 168, 46, 0.44));
+    border-color: rgba(255, 224, 130, 0.68);
+    color: #fff8e0;
+  }
+
+  /* Main Viewport Area — Full Wide Edge-to-Edge Canvas */
+  .stage-shell {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    align-items: stretch;
+    justify-content: center;
+    padding: 2px 8px 8px;
+    position: relative;
+  }
+
+  .stage-wide {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    border: 2px solid rgba(205, 238, 255, 0.44);
+    box-shadow: 0 20px 60px rgba(0, 8, 24, 0.65), 0 0 0 1px rgba(255,255,255,0.12) inset;
+    background: #071426;
+  }
+
+  .stage-bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    pointer-events: none;
+  }
+  .stage-bg.fill-exact {
+    object-fit: fill;
+  }
+
+  /* Common HUD inside games — Larger, clearly visible Target Image Window */
+  .game-hud-top {
+    position: absolute;
+    top: 12px;
+    left: 14px;
+    right: 14px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    pointer-events: none;
+    z-index: 25;
+    gap: 12px;
+  }
+  .game-hud-top > * {
+    pointer-events: auto;
+  }
+
+  .hud-right-stack {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+  }
+
+  .hud-pill {
+    padding: 8px 16px;
+    border-radius: var(--radius-pill);
+    font-weight: 800;
+    font-size: 15px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: #fff;
+    text-shadow: 0 1px 4px rgba(0,0,0,0.45);
+  }
+  .streak-pill {
+    padding: 5px 13px;
+    font-size: 13px;
+    color: var(--gold);
+    display: none;
+  }
+  .streak-pill.show {
+    display: inline-flex;
+    animation: popIn 0.3s ease;
+  }
+
+  /* Prominent Target Image Window in Left Corner */
+  .prompt-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px 11px;
+    border-radius: 22px;
+    background: linear-gradient(150deg, rgba(220, 242, 255, 0.26), rgba(12, 30, 58, 0.72));
+  }
+  .prompt-card.horizontal {
+    flex-direction: row;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 18px;
+  }
+  .prompt-thumb {
+    width: clamp(175px, 28vh, 275px);
+    height: clamp(175px, 28vh, 275px);
+    border-radius: 20px;
+    background: radial-gradient(circle at 50% 45%, rgba(255, 255, 255, 0.34), rgba(215, 240, 255, 0.14));
+    border: 2px solid rgba(230, 246, 255, 0.58);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px;
+    flex-shrink: 0;
+    box-shadow: inset 0 0 22px rgba(255,255,255,0.18), 0 8px 22px rgba(0, 10, 28, 0.38);
+  }
+  .prompt-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    filter: drop-shadow(0 5px 10px rgba(0, 0, 0, 0.42));
+  }
+  .prompt-info {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+  }
+  .prompt-card.horizontal .prompt-info {
+    align-items: flex-start;
+  }
+  .prompt-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.1px;
+    color: var(--sky);
+    font-weight: 800;
+  }
+  .prompt-word {
+    font-size: clamp(24px, 3vw, 34px);
+    font-weight: 900;
+    color: #fff;
+    line-height: 1.12;
+    text-shadow: 0 2px 10px rgba(0,0,0,0.55);
+  }
+
+  .speak-btn {
+    appearance: none;
+    border: 1.5px solid rgba(255, 255, 255, 0.48);
+    background: linear-gradient(135deg, rgba(138, 216, 255, 0.38), rgba(66, 142, 226, 0.6));
+    color: #fff;
+    border-radius: var(--radius-pill);
+    padding: 6px 14px;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: transform 0.15s ease, filter 0.15s ease;
+    width: fit-content;
+  }
+  .speak-btn:hover { transform: scale(1.05); filter: brightness(1.12); }
+  .speak-btn:active { transform: scale(0.96); }
+
+  /* In-game "Hear Word" helper button: hidden by default, enabled via Teacher Mode */
+  .game-hear-btn {
+    display: none !important;
+  }
+  body.show-hear-helper .game-hear-btn {
+    display: inline-flex !important;
+  }
+
+  /* Teacher Toggle Switch */
+  .teacher-toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 14px;
+    border-radius: 14px;
+    background: rgba(12, 32, 62, 0.56);
+    border: 1px solid rgba(205, 238, 255, 0.28);
+  }
+  .teacher-toggle-label {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .teacher-toggle-label strong {
+    font-size: 14px;
+    color: #fff;
+  }
+  .teacher-toggle-label span {
+    font-size: 12px;
+    color: var(--text-soft);
+  }
+  .switch {
+    position: relative;
+    display: inline-block;
+    width: 48px;
+    height: 26px;
+    flex-shrink: 0;
+  }
+  .switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+  }
+  .switch-slider {
+    position: absolute;
+    cursor: pointer;
+    inset: 0;
+    background: rgba(255, 255, 255, 0.2);
+    border: 1.5px solid rgba(205, 238, 255, 0.45);
+    border-radius: 999px;
+    transition: 0.22s ease;
+  }
+  .switch-slider::before {
+    content: "";
+    position: absolute;
+    height: 18px;
+    width: 18px;
+    left: 3px;
+    top: 2.5px;
+    background: #fff;
+    border-radius: 50%;
+    transition: 0.22s ease;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+  }
+  .switch input:checked + .switch-slider {
+    background: linear-gradient(135deg, #ffd86b, #e89f24);
+    border-color: #fff2be;
+  }
+  .switch input:checked + .switch-slider::before {
+    transform: translateX(21px);
+  }
+
+  /* Progress Bar along bottom of HUD */
+  .stage-progress-track {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 5px;
+    background: rgba(8, 20, 40, 0.55);
+    z-index: 26;
+    pointer-events: none;
+  }
+  .stage-progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #7ef2c4, #8ad8ff, #ffd86b);
+    box-shadow: 0 0 12px rgba(138, 216, 255, 0.85);
+    transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  /* =========================================================
+     STEP 1: FLASHCARDS
+     Front: 1:1 full picture. Back: ONLY term + sound (no mirrored image!)
+     ========================================================= */
+  .flashcards-view {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    position: relative;
+  }
+
+  .fc-stage {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(16px, 4vw, 48px);
+    width: 100%;
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+
+  .fc-arrow {
+    appearance: none;
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    border: 1.5px solid var(--frost-border);
+    background: rgba(16, 38, 68, 0.58);
+    backdrop-filter: blur(12px);
+    color: #fff;
+    font-size: 28px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: var(--shadow-frost);
+    transition: transform 0.18s ease, background 0.18s ease;
+    flex-shrink: 0;
+  }
+  .fc-arrow:hover {
+    transform: scale(1.1);
+    background: rgba(138, 216, 255, 0.32);
+  }
+
+  .fc-scene {
+    width: min(74vh, 72vw, 620px);
+    height: min(74vh, 72vw, 620px);
+    aspect-ratio: 1 / 1;
+    perspective: 1800px;
+    cursor: pointer;
+    position: relative;
+  }
+
+  .fc-card {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform 0.66s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .fc-card.flipped {
+    transform: rotateY(180deg);
+  }
+  .fc-card.turning {
+    filter: drop-shadow(0 28px 44px rgba(0, 10, 30, 0.65));
+  }
+
+  .fc-face {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    border-radius: 30px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 20px 18px;
+    gap: 12px;
+    border: 2.5px solid rgba(220, 244, 255, 0.6);
+    box-shadow:
+      0 24px 60px rgba(2, 10, 26, 0.6),
+      inset 0 2px 0 rgba(255, 255, 255, 0.45),
+      inset 0 0 42px rgba(165, 225, 255, 0.18);
+  }
+
+  .fc-face::after {
+    content: "";
+    position: absolute;
+    inset: -20%;
+    background: linear-gradient(115deg, transparent 35%, rgba(255,255,255,0.28) 50%, transparent 65%);
+    transform: translateX(-100%);
+    transition: transform 0.68s ease;
+    pointer-events: none;
+  }
+  .fc-card.flipped .fc-face::after {
+    transform: translateX(100%);
+  }
+
+  /* Front face: reserves dedicated bottom space matching back term area */
+  .fc-front {
+    transform: rotateY(0deg);
+    background: linear-gradient(148deg, #275182 0%, #153158 55%, #0d2140 100%);
+  }
+  .fc-front-img-wrap {
+    flex: 1 1 auto;
+    min-height: 0;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+  .fc-front-img-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    filter: drop-shadow(0 12px 26px rgba(0, 8, 22, 0.48));
+    transition: transform 0.25s ease;
+  }
+  .fc-scene:hover .fc-front-img-wrap img {
+    transform: scale(1.03);
+  }
+  .fc-front-footer {
+    flex: 0 0 clamp(94px, 16vh, 122px);
+    width: 100%;
+    pointer-events: none;
+  }
+
+  /* Back face: mirrored image in the exact same upper zone + delayed bottom term bar */
+  .fc-back {
+    transform: rotateY(180deg);
+    background:
+      radial-gradient(circle at 20% 18%, rgba(160, 225, 255, 0.24), transparent 45%),
+      radial-gradient(circle at 82% 82%, rgba(255, 216, 107, 0.15), transparent 45%),
+      linear-gradient(150deg, #1f4775 0%, #112a4d 58%, #0a1b36 100%);
+  }
+  .fc-back-mirror {
+    flex: 1 1 auto;
+    min-height: 0;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+  }
+  .fc-back-mirror img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    transform: scaleX(-1);
+    opacity: 0.48;
+    filter: drop-shadow(0 10px 22px rgba(0, 8, 22, 0.45));
+  }
+  .fc-back-footer {
+    flex: 0 0 clamp(94px, 16vh, 122px);
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    padding: 10px 18px;
+    border-radius: 20px;
+    background: rgba(8, 22, 46, 0.72);
+    border: 1.5px solid rgba(215, 242, 255, 0.5);
+    box-shadow: 0 10px 26px rgba(2, 10, 26, 0.42);
+    opacity: 0;
+    transform: translateY(10px);
+    pointer-events: none;
+    transition: opacity 0.24s ease, transform 0.24s ease;
+  }
+  .fc-back-footer.term-visible {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+  }
+  .fc-term {
+    font-size: clamp(24px, 3.4vw, 38px);
+    font-weight: 900;
+    text-align: center;
+    color: #ffffff;
+    line-height: 1.12;
+    text-shadow: 0 3px 14px rgba(0, 12, 32, 0.65), 0 0 20px rgba(138, 216, 255, 0.48);
+    word-break: normal;
+    overflow-wrap: break-word;
+  }
+  .fc-back .speak-btn {
+    padding: 9px 16px;
+    font-size: 15px;
+    flex-shrink: 0;
+    box-shadow: 0 6px 18px rgba(0, 12, 30, 0.35);
+  }
+
+  .fc-controls {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    justify-content: center;
+    padding: 7px 16px;
+    border-radius: var(--radius-pill);
+  }
+  .fc-dots {
+    display: flex;
+    gap: 7px;
+    align-items: center;
+  }
+  .fc-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: rgba(205, 238, 255, 0.3);
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .fc-dot.active {
+    width: 24px;
+    border-radius: 999px;
+    background: var(--gold);
+    border-color: #fff;
+    box-shadow: 0 0 10px rgba(255, 216, 107, 0.75);
+  }
+
+  /* =========================================================
+     GAME 1: FALLING SNOWFLAKES
+     Bigger snowflakes, bigger multi-row terms, visible wind gusts!
+     ========================================================= */
+  #sfWindCanvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 4;
+  }
+  .sf-layer {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    z-index: 6;
+  }
+  .sf-item {
+    position: absolute;
+    left: 0;
+    top: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    will-change: transform, opacity;
+    transition: filter 0.15s ease;
+  }
+  .sf-item:hover {
+    filter: brightness(1.18) drop-shadow(0 0 22px rgba(165, 232, 255, 0.95));
+  }
+  .sf-img {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    pointer-events: none;
+    filter: drop-shadow(0 4px 16px rgba(120, 210, 255, 0.7));
+  }
+  /* Bigger, multi-row readable term label on snowflakes */
+  .sf-label {
+    position: relative;
+    z-index: 2;
+    max-width: 88%;
+    padding: 7px 13px;
+    border-radius: 16px;
+    background: rgba(7, 22, 48, 0.88);
+    border: 2px solid rgba(210, 242, 255, 0.82);
+    color: #ffffff;
+    font-weight: 900;
+    font-size: clamp(18px, 2.0vw, 25px);
+    line-height: 1.14;
+    text-align: center;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.6);
+    pointer-events: none;
+    white-space: normal;
+    word-break: normal;
+    overflow-wrap: break-word;
+    text-wrap: balance;
+  }
+  .sf-item.melting {
+    pointer-events: none;
+    transition: transform 0.65s ease-in, opacity 0.65s ease-in, filter 0.65s ease-in;
+    filter: blur(4px) brightness(1.4);
+  }
+  .sf-item.wrong-shake {
+    animation: wrongShake 0.4s ease;
+  }
+  .sf-puddle {
+    position: absolute;
+    bottom: 6px;
+    width: 105px;
+    height: 20px;
+    border-radius: 50%;
+    background: radial-gradient(ellipse, rgba(190, 240, 255, 0.78), rgba(140, 210, 255, 0) 70%);
+    pointer-events: none;
+    animation: puddleFade 0.9s ease-out forwards;
+  }
+  @keyframes puddleFade {
+    0% { transform: scale(0.4); opacity: 0.95; }
+    100% { transform: scale(1.9); opacity: 0; }
+  }
+
+  /* =========================================================
+     GAME 2: FROST SCRATCH
+     Hand cursor, tighter scratch radius, items ONLY on the snowy ground!
+     ========================================================= */
+  .frost-items-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+  }
+  .frost-hidden-item {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    width: clamp(95px, 12.5%, 165px);
+    aspect-ratio: 1 / 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.22s ease, filter 0.22s ease;
+    pointer-events: none;
+  }
+  .frost-hidden-item::after {
+    content: "";
+    position: absolute;
+    bottom: 4%;
+    width: 72%;
+    height: 16%;
+    border-radius: 50%;
+    background: radial-gradient(ellipse, rgba(14, 34, 62, 0.46), transparent 72%);
+    z-index: 0;
+  }
+  .frost-hidden-item img {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    filter: drop-shadow(0 6px 12px rgba(0, 12, 32, 0.48));
+  }
+  .frost-hidden-item.found {
+    transform: translate(-50%, -50%) scale(1.24);
+    filter: drop-shadow(0 0 24px rgba(255, 224, 120, 0.98));
+    z-index: 12;
+  }
+  .frost-hidden-item.wrong {
+    animation: wrongShakeCentered 0.4s ease;
+  }
+
+  /* Custom hand cursor SVG for scratching frost */
+  #frostCanvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 8;
+    touch-action: none;
+    cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='36' height='36' viewBox='0 0 36 36'><text x='2' y='28' font-size='26'>🤚</text></svg>") 16 14, grab;
+  }
+  #frostCanvas.scratching {
+    cursor: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='36' height='36' viewBox='0 0 36 36'><text x='2' y='28' font-size='26'>👆</text></svg>") 14 6, grabbing;
+  }
+  #frostCanvas.over-frame {
+    cursor: not-allowed;
+  }
+
+  #frostFlakesCanvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 11;
+    pointer-events: none;
+  }
+
+  .frost-hint-bar {
+    position: absolute;
+    bottom: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 20;
+    padding: 7px 18px;
+    border-radius: var(--radius-pill);
+    font-size: 14px;
+    font-weight: 700;
+    color: #fff;
+    pointer-events: none;
+    white-space: nowrap;
+  }
+
+  /* =========================================================
+     GAME 3: SNOW GLOBE
+     Full-bleed room bg + true-aspect centered globe!
+     Waits for globe.png to load before shaking, items swirl & settle slowly, cloudier storm!
+     ========================================================= */
+  .globe-center-frame {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    height: 100%;
+    aspect-ratio: 16 / 9;
+    transform: translate(-50%, -50%);
+    z-index: 5;
+    pointer-events: none;
+  }
+
+  .globe-wrapper {
+    position: absolute;
+    inset: 0;
+    transform-origin: 50% 62%;
+    pointer-events: auto;
+  }
+  .globe-wrapper.shaking {
+    animation: globeShake 1.15s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+  }
+  @keyframes globeShake {
+    0%   { transform: translate(0, 0) rotate(0deg); }
+    10%  { transform: translate(-22px, -12px) rotate(-8deg); }
+    20%  { transform: translate(22px, -8px) rotate(8deg); }
+    32%  { transform: translate(-20px, 9px) rotate(-7deg); }
+    44%  { transform: translate(18px, -10px) rotate(7deg); }
+    56%  { transform: translate(-14px, 6px) rotate(-5deg); }
+    68%  { transform: translate(12px, -5px) rotate(5deg); }
+    80%  { transform: translate(-7px, 3px) rotate(-2.5deg); }
+    90%  { transform: translate(4px, -2px) rotate(1.5deg); }
+    100% { transform: translate(0, 0) rotate(0deg); }
+  }
+
+  .globe-base-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  /* Glass dome clip container aligned to snow globe.png (center 50%, 40.5%, diameter 62% of height) */
+  .globe-interior {
+    position: absolute;
+    left: 50%;
+    top: 40.5%;
+    height: 62%;
+    aspect-ratio: 1 / 1;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    overflow: hidden;
+    z-index: 4;
+    perspective: 750px;
+  }
+
+  /* Transparent PNG images inside the snow globe with realistic 3D card-like landing angles */
+  .globe-item {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 23%;
+    aspect-ratio: 1 / 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 3;
+    will-change: transform, opacity;
+    transform-style: preserve-3d;
+    transition: filter 0.2s ease;
+  }
+  .globe-item img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    filter: drop-shadow(0 6px 10px rgba(4, 16, 36, 0.58));
+    pointer-events: none;
+  }
+  .globe-item.settled:hover {
+    filter: drop-shadow(0 0 18px rgba(255, 216, 107, 0.98)) brightness(1.08);
+    z-index: 7;
+  }
+  .globe-item.found {
+    filter: drop-shadow(0 0 24px rgba(255, 216, 107, 1)) brightness(1.12);
+    z-index: 8;
+    transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), filter 0.25s ease;
+  }
+
+  /* Snow Globe Mode Switcher & Letter Spelling Mode */
+  .globe-mode-switch {
+    display: inline-flex;
+    padding: 4px;
+    border-radius: var(--radius-pill);
+    gap: 4px;
+  }
+  .mode-pill-btn {
+    appearance: none;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text-soft);
+    padding: 6px 13px;
+    border-radius: var(--radius-pill);
+    font-size: 12.5px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    white-space: nowrap;
+  }
+  .mode-pill-btn:hover {
+    color: #fff;
+    background: rgba(138, 216, 255, 0.18);
+  }
+  .mode-pill-btn.active {
+    background: linear-gradient(135deg, rgba(255, 216, 107, 0.34), rgba(230, 168, 46, 0.52));
+    border-color: rgba(255, 232, 150, 0.72);
+    color: #fffbe8;
+    box-shadow: 0 0 12px rgba(255, 216, 107, 0.35);
+  }
+
+  .globe-letter {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: clamp(34px, 6.2vh, 52px);
+    height: clamp(34px, 6.2vh, 52px);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(circle at 30% 25%, rgba(255, 255, 255, 0.96), rgba(185, 232, 255, 0.9) 62%, rgba(110, 185, 240, 0.92));
+    border: 2px solid #ffffff;
+    box-shadow: 0 5px 14px rgba(4, 18, 42, 0.6), inset 0 2px 4px rgba(255, 255, 255, 0.9);
+    color: #092042;
+    font-size: clamp(20px, 3.2vh, 29px);
+    font-weight: 900;
+    font-family: "Segoe UI", "Trebuchet MS", system-ui, sans-serif;
+    line-height: 1;
+    cursor: pointer;
+    z-index: 4;
+    will-change: transform, opacity;
+    transition: filter 0.18s ease, box-shadow 0.18s ease;
+  }
+  .globe-letter.settled:hover {
+    filter: brightness(1.08);
+    box-shadow: 0 0 18px rgba(255, 216, 107, 0.95), 0 6px 16px rgba(4, 18, 42, 0.55);
+    z-index: 6;
+  }
+  .globe-letter.hint-pulse {
+    box-shadow: 0 0 24px 6px rgba(255, 216, 107, 1), inset 0 0 8px #ffd86b;
+    background: radial-gradient(circle at 30% 25%, #fff9d6, #ffd86b);
+    z-index: 8;
+  }
+  .globe-letter.collected {
+    opacity: 0 !important;
+    pointer-events: none;
+    transition: transform 0.35s ease, opacity 0.35s ease;
+  }
+
+  /* Spelling Progress Slots Bar at bottom of Snow Globe stage */
+  .spell-slots-bar {
+    position: absolute;
+    bottom: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 25;
+    padding: 10px 22px;
+    border-radius: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    max-width: 92%;
+    background: linear-gradient(145deg, rgba(18, 42, 76, 0.82), rgba(8, 20, 42, 0.88));
+  }
+  .spell-slot {
+    min-width: 30px;
+    height: 40px;
+    padding: 0 5px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.12);
+    border: 2px solid rgba(190, 232, 255, 0.42);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    font-weight: 900;
+    color: #fff;
+    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+    transition: all 0.22s ease;
+  }
+  .spell-slot.next-slot {
+    border-color: var(--gold);
+    background: rgba(255, 216, 107, 0.18);
+    box-shadow: 0 0 12px rgba(255, 216, 107, 0.45);
+  }
+  .spell-slot.filled {
+    border-color: var(--mint);
+    background: rgba(126, 242, 196, 0.22);
+    color: #fff;
+    animation: slotPop 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .spell-slot.complete-glow {
+    border-color: var(--gold);
+    background: rgba(255, 216, 107, 0.32);
+    color: #fffbe0;
+  }
+  .spell-space {
+    width: 18px;
+    height: 40px;
+  }
+  @keyframes slotPop {
+    0% { transform: scale(0.65); }
+    65% { transform: scale(1.18); }
+    100% { transform: scale(1); }
+  }
+
+  #globeSnowCanvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 7;
+  }
+
+  .globe-glass-sheen {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9;
+    background:
+      radial-gradient(circle at 28% 24%, rgba(255,255,255,0.24) 0%, transparent 45%),
+      radial-gradient(circle at 75% 75%, rgba(160, 225, 255, 0.14) 0%, transparent 40%);
+    box-shadow: inset 0 0 26px rgba(210, 240, 255, 0.3);
+  }
+
+  /* =========================================================
+     GAME 4: DECORATE THE CHRISTMAS TREE
+     No tree highlight while dragging! Much bigger decorations with terms on them!
+     Bonus: Warm twinkling fairy lights appear as you decorate!
+     ========================================================= */
+  .tree-drop-zone {
+    position: absolute;
+    left: 28%;
+    top: 6%;
+    width: 38%;
+    height: 86%;
+    z-index: 5;
+    /* Intentionally invisible — no highlight on drag! */
+  }
+
+  .tree-lights-layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 6;
+  }
+  .tree-garland-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+  .fairy-light {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    animation: twinkle var(--dur, 1.8s) ease-in-out infinite alternate;
+  }
+  .fairy-light.orb {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+  }
+  .fairy-light.teardrop {
+    width: 10px;
+    height: 15px;
+    border-radius: 50% 50% 50% 50% / 35% 35% 65% 65%;
+  }
+  .fairy-light.crystal {
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+    transform: translate(-50%, -50%) rotate(45deg);
+    animation: twinkleCrystal var(--dur, 2s) ease-in-out infinite alternate;
+  }
+  .fairy-light.starburst {
+    width: 18px;
+    height: 18px;
+    background: transparent !important;
+    box-shadow: none !important;
+    animation: twinkleStar var(--dur, 1.6s) ease-in-out infinite alternate;
+  }
+  .fairy-light.starburst::before,
+  .fairy-light.starburst::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: radial-gradient(circle, #ffffff 0%, var(--lc, #ffd86b) 42%, transparent 72%);
+  }
+  .fairy-light.starburst::before {
+    transform: scaleX(0.24) scaleY(1.35);
+  }
+  .fairy-light.starburst::after {
+    transform: scaleY(0.24) scaleX(1.35);
+  }
+  @keyframes twinkle {
+    0%   { opacity: 0.32; transform: translate(-50%, -50%) scale(0.74); }
+    100% { opacity: 1; transform: translate(-50%, -50%) scale(1.26); }
+  }
+  @keyframes twinkleCrystal {
+    0%   { opacity: 0.36; transform: translate(-50%, -50%) rotate(45deg) scale(0.74); }
+    100% { opacity: 1; transform: translate(-50%, -50%) rotate(45deg) scale(1.24); }
+  }
+  @keyframes twinkleStar {
+    0%   { opacity: 0.25; transform: translate(-50%, -50%) scale(0.65) rotate(0deg); }
+    100% { opacity: 1; transform: translate(-50%, -50%) scale(1.35) rotate(22deg); }
+  }
+
+  .tree-placed-layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 8;
+  }
+  .placed-deco {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    width: clamp(66px, 8.2%, 118px);
+    aspect-ratio: 1 / 1;
+    animation: decoPlacePop 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards, decoSway 4s ease-in-out 0.6s infinite;
+    transform-origin: 50% 10%;
+  }
+  .placed-deco.is-present {
+    width: clamp(82px, 10.2%, 145px);
+    animation: decoPlacePop 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+  .placed-deco img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.58));
+  }
+  @keyframes decoPlacePop {
+    0% { transform: translate(-50%, -50%) scale(0.3); opacity: 0; }
+    70% { transform: translate(-50%, -50%) scale(1.18); opacity: 1; }
+    100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+  }
+  @keyframes decoSway {
+    0%, 100% { transform: translate(-50%, -50%) rotate(-2.5deg); }
+    50% { transform: translate(-50%, -50%) rotate(2.5deg); }
+  }
+
+  /* Bigger Side Decoration Tray with Large Ornaments & Crisp Terms ON Them */
+  .deco-tray {
+    position: absolute;
+    right: 14px;
+    top: 66px;
+    bottom: 14px;
+    width: clamp(270px, 31%, 430px);
+    border-radius: 22px;
+    padding: 12px;
+    z-index: 16;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .deco-tray-title {
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--gold);
+    font-weight: 800;
+    text-align: center;
+  }
+  .deco-grid {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    overflow: hidden;
+    padding: 2px;
+  }
+  .deco-choice {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 8px;
+    border-radius: 18px;
+    background: rgba(12, 28, 52, 0.56);
+    border: 1.5px solid rgba(205, 238, 255, 0.36);
+    cursor: grab;
+    touch-action: none;
+    overflow: hidden;
+    transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+  }
+  .deco-choice:hover {
+    transform: translateY(-2px) scale(1.02);
+    border-color: var(--gold);
+    background: rgba(24, 52, 92, 0.7);
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.4);
+  }
+  .deco-choice.selected {
+    border-color: var(--gold);
+    box-shadow: 0 0 0 2.5px rgba(255, 216, 107, 0.7);
+    background: rgba(45, 76, 122, 0.76);
+  }
+  .deco-choice.wrong {
+    animation: wrongShake 0.4s ease;
+    border-color: var(--rose);
+  }
+  .deco-choice-img-box {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    padding: 4px 4px 36px;
+  }
+  .deco-choice-img-box img {
+    width: 100%;
+    height: 100%;
+    max-width: 210px;
+    max-height: 210px;
+    object-fit: contain;
+    transform: scale(1.14);
+    filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.55));
+  }
+  /* High-contrast crisp frosted ribbon overlaid cleanly on the decoration — never blends in! */
+  .deco-choice-term {
+    position: absolute;
+    bottom: 10px;
+    left: 8px;
+    right: 8px;
+    padding: 6px 9px;
+    border-radius: 12px;
+    background: rgba(6, 18, 38, 0.92);
+    border: 1.5px solid rgba(215, 244, 255, 0.78);
+    color: #ffffff;
+    font-size: clamp(14px, 1.45vw, 19px);
+    font-weight: 900;
+    line-height: 1.15;
+    text-align: center;
+    word-break: normal;
+    overflow-wrap: break-word;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.65);
+    pointer-events: none;
+  }
+
+  .drag-ghost {
+    position: fixed;
+    z-index: 200;
+    pointer-events: none;
+    transform: translate(-50%, -50%) scale(1.06);
+    width: 145px;
+    height: 145px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    filter: drop-shadow(0 14px 26px rgba(0, 0, 0, 0.65));
+  }
+  .drag-ghost img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+  .drag-ghost .deco-choice-term {
+    bottom: 4px;
+    left: 2px;
+    right: 2px;
+    font-size: 15px;
+  }
+
+  /* =========================================================
+     PARTICLE FX LAYER
+     ========================================================= */
+  .fx-burst {
+    position: fixed;
+    pointer-events: none;
+    z-index: 150;
+  }
+  .fx-spark {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    animation: sparkFly 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+  @keyframes sparkFly {
+    0% { transform: translate(0, 0) scale(1); opacity: 1; }
+    100% { transform: translate(var(--dx), var(--dy)) scale(0.1); opacity: 0; }
+  }
+
+  @keyframes wrongShake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-8px); }
+    40% { transform: translateX(8px); }
+    60% { transform: translateX(-6px); }
+    80% { transform: translateX(6px); }
+  }
+  @keyframes wrongShakeCentered {
+    0%, 100% { transform: translate(-50%, -50%); }
+    20% { transform: translate(calc(-50% - 8px), -50%); }
+    40% { transform: translate(calc(-50% + 8px), -50%); }
+    60% { transform: translate(calc(-50% - 6px), -50%); }
+    80% { transform: translate(calc(-50% + 6px), -50%); }
+  }
+
+  /* =========================================================
+     WELL DONE FUNFAIR OVERLAY
+     ========================================================= */
+  .funfair-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 120;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background: rgba(5, 14, 30, 0.58);
+    backdrop-filter: blur(8px);
+  }
+  .funfair-overlay.show {
+    display: flex;
+    animation: fadeIn 0.35s ease;
+  }
+  #funfairCanvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+  .funfair-card {
+    position: relative;
+    z-index: 2;
+    width: min(480px, 90vw);
+    padding: 32px 28px;
+    border-radius: 28px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    animation: popIn 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .funfair-stars {
+    font-size: 46px;
+    letter-spacing: 6px;
+    filter: drop-shadow(0 0 18px rgba(255, 216, 107, 0.85));
+    animation: starPulse 1.4s ease-in-out infinite;
+  }
+  .funfair-title {
+    font-size: 38px;
+    font-weight: 900;
+    margin: 0;
+    background: linear-gradient(180deg, #fff9d6 0%, #ffd86b 55%, #f5a623 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.45));
+  }
+  .funfair-sub {
+    font-size: 16px;
+    color: var(--text-soft);
+    margin: 0;
+    font-weight: 600;
+  }
+  .funfair-btns {
+    display: flex;
+    gap: 12px;
+    margin-top: 8px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes popIn {
+    0% { transform: scale(0.75) translateY(20px); opacity: 0; }
+    100% { transform: scale(1) translateY(0); opacity: 1; }
+  }
+  @keyframes starPulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.08); }
+  }
+
+  /* =========================================================
+     TEACHER MODE MODAL
+     ========================================================= */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    background: rgba(4, 12, 26, 0.56);
+    backdrop-filter: blur(8px);
+    padding: 16px;
+  }
+  .modal-backdrop.open {
+    display: flex;
+    animation: fadeIn 0.25s ease;
+  }
+  .teacher-modal {
+    width: min(860px, 95vw);
+    max-height: 90vh;
+    border-radius: 26px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: linear-gradient(145deg, rgba(200, 234, 255, 0.18), rgba(10, 24, 48, 0.88));
+  }
+  .modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 22px;
+    border-bottom: 1px solid rgba(205, 238, 255, 0.24);
+  }
+  .modal-header h2 {
+    margin: 0;
+    font-size: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .modal-body {
+    padding: 16px 22px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .teacher-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 14px;
+    border-radius: 16px;
+    background: rgba(8, 20, 42, 0.52);
+    border: 1px solid rgba(205, 238, 255, 0.24);
+  }
+  .field-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .frost-input {
+    background: rgba(8, 20, 40, 0.72);
+    border: 1.5px solid rgba(205, 238, 255, 0.34);
+    color: #fff;
+    padding: 8px 12px;
+    border-radius: 12px;
+    font-size: 14px;
+    font-family: inherit;
+    outline: none;
+  }
+  .frost-input:focus {
+    border-color: var(--sky);
+    box-shadow: 0 0 0 2px rgba(138, 216, 255, 0.25);
+  }
+
+  .word-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 10px;
+  }
+  .word-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px;
+    border-radius: 16px;
+    background: rgba(12, 30, 56, 0.62);
+    border: 1px solid rgba(205, 238, 255, 0.28);
+  }
+  .word-row-img {
+    width: 54px;
+    height: 54px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px;
+    flex-shrink: 0;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+  }
+  .word-row-img img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+  .word-row-fields {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .word-row-fields input {
+    width: 100%;
+    padding: 5px 8px;
+    font-size: 13px;
+  }
+  .word-row-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .mini-btn {
+    border: 1px solid rgba(205, 238, 255, 0.32);
+    background: rgba(255, 255, 255, 0.1);
+    color: #fff;
+    border-radius: 8px;
+    padding: 4px 7px;
+    cursor: pointer;
+    font-size: 12px;
+  }
+  .mini-btn:hover { background: rgba(138, 216, 255, 0.28); }
+  .mini-btn.danger:hover { background: rgba(255, 110, 130, 0.45); }
+
+  .add-word-box {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    padding: 12px 14px;
+    border-radius: 16px;
+    background: rgba(18, 46, 82, 0.5);
+    border: 1.5px dashed rgba(138, 216, 255, 0.45);
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%) translateY(80px);
+    z-index: 250;
+    padding: 10px 20px;
+    border-radius: var(--radius-pill);
+    font-weight: 700;
+    font-size: 14px;
+    opacity: 0;
+    transition: transform 0.3s ease, opacity 0.3s ease;
+    pointer-events: none;
+  }
+  .toast.show {
+    transform: translateX(-50%) translateY(0);
+    opacity: 1;
+  }
+
+  .primary-btn {
+    appearance: none;
+    border: 1.5px solid rgba(255, 240, 185, 0.75);
+    background: linear-gradient(135deg, #ffd86b, #e89f24);
+    color: #1c1200;
+    padding: 10px 20px;
+    border-radius: var(--radius-pill);
+    font-size: 15px;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 6px 20px rgba(232, 159, 36, 0.4);
+    transition: transform 0.16s ease, filter 0.16s ease;
+  }
+  .primary-btn:hover { transform: translateY(-2px); filter: brightness(1.06); }
+  .primary-btn:active { transform: translateY(0); }
+
+  @media (max-width: 960px) {
+    .brand-text { display: none; }
+    .step-nav { flex-wrap: wrap; }
+    .nav-btn { padding: 5px 8px; font-size: 11.5px; }
+    .icon-btn { padding: 5px 8px; font-size: 11.5px; }
+    .prompt-thumb { width: 145px; height: 145px; }
+    .deco-tray { width: 34%; min-width: 220px; }
+  }
+</style>
+</head>
+<body>
+<canvas id="ambientSnow"></canvas>
+
+<div id="app">
+  <!-- TOP FROSTED NAVIGATION BAR -->
+  <header class="top-bar frost-panel">
+    <div class="brand">
+      <span class="brand-icon">❄️</span>
+      <div class="brand-text">
+        <span class="brand-title">Winter Vocabulary</span>
+        <span class="brand-topic" id="topicDisplay">Plurals (10 words)</span>
+      </div>
+    </div>
+
+    <nav class="step-nav" id="stepNav">
+      <button class="nav-btn active" data-step="flashcards">🃏 Flashcards <span class="check-badge">✓</span></button>
+      <button class="nav-btn" data-step="snowflakes">❄️ Snowflakes <span class="check-badge">✓</span></button>
+      <button class="nav-btn" data-step="frost">🪟 Frost Scratch <span class="check-badge">✓</span></button>
+      <button class="nav-btn" data-step="snowglobe">🔮 Snow Globe <span class="check-badge">✓</span></button>
+      <button class="nav-btn" data-step="tree">🎄 Christmas Tree <span class="check-badge">✓</span></button>
+    </nav>
+
+    <div class="top-actions">
+      <button class="icon-btn" id="soundToggleBtn" title="Toggle Sound">🔊</button>
+      <button class="icon-btn gold" id="teacherBtn" title="Teacher Mode">👩‍🏫 Teacher</button>
+      <button class="icon-btn" id="fullscreenBtn" title="Toggle Fullscreen">⛶</button>
+    </div>
+  </header>
+
+  <!-- MAIN STAGE SHELL -->
+  <main class="stage-shell" id="stageShell"></main>
+</div>
+
+<!-- WELL DONE FUNFAIR OVERLAY -->
+<div class="funfair-overlay" id="funfairOverlay">
+  <canvas id="funfairCanvas"></canvas>
+  <div class="funfair-card frost-panel">
+    <div class="funfair-stars">⭐🌟⭐</div>
+    <h1 class="funfair-title">Well Done!</h1>
+    <p class="funfair-sub" id="funfairMessage">You mastered all the winter words!</p>
+    <div class="funfair-btns">
+      <button class="icon-btn" id="funfairReplayBtn" style="padding: 10px 18px; font-size: 15px;">🔄 Play Again</button>
+      <button class="primary-btn" id="funfairNextBtn">Next Game →</button>
+    </div>
+  </div>
+</div>
+
+<!-- TEACHER MODE MODAL -->
+<div class="modal-backdrop" id="teacherModal">
+  <div class="teacher-modal frost-panel">
+    <div class="modal-header">
+      <h2>👩‍🏫 Teacher Mode <span id="wordCountBadge" style="font-size:13px; color:var(--gold); font-weight:800;"></span></h2>
+      <button class="icon-btn" id="closeTeacherBtn">✕ Close</button>
+    </div>
+    <div class="modal-body">
+      <div class="teacher-toolbar">
+        <div class="field-group">
+          <label style="font-size:13px; font-weight:700; color:var(--sky);">Topic:</label>
+          <input type="text" id="topicInput" class="frost-input" placeholder="e.g. Plurals" style="width:170px;" />
+          <button class="icon-btn" id="resetPluralsBtn" title="Load built-in Plurals folder set">📦 Load Plurals</button>
+        </div>
+        <div class="field-group">
+          <label class="icon-btn" style="cursor:pointer;">
+            📥 Import JSON
+            <input type="file" id="importJsonInput" accept=".json,application/json" style="display:none;" />
+          </label>
+          <button class="icon-btn gold" id="exportJsonBtn">📤 Export JSON</button>
+        </div>
+      </div>
+
+      <div class="teacher-toggle-row">
+        <div class="teacher-toggle-label">
+          <strong>🔊 Show "Hear Word" help button in games</strong>
+          <span>Turn on for weaker students who need pronunciation hints before answering.</span>
+        </div>
+        <label class="switch" title="Toggle Hear Word helper button in games">
+          <input type="checkbox" id="hearWordHelperToggle" />
+          <span class="switch-slider"></span>
+        </label>
+      </div>
+
+      <div class="add-word-box">
+        <input type="text" id="newWordInput" class="frost-input" placeholder="Word or phrase (e.g. cute children)" style="flex:1 1 180px;" />
+        <input type="text" id="newSayInput" class="frost-input" placeholder="Pronunciation (optional)" style="flex:1 1 150px;" />
+        <label class="icon-btn" style="cursor:pointer;">
+          🖼️ Choose Image
+          <input type="file" id="newImgInput" accept="image/*" style="display:none;" />
+        </label>
+        <span id="newImgStatus" style="font-size:12px; color:var(--mint);"></span>
+        <button class="primary-btn" id="addWordBtn" style="padding:8px 16px; font-size:13px;">+ Add Word</button>
+      </div>
+
+      <div class="word-list" id="teacherWordList"></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast frost-panel" id="toast"></div>
+
+<script>
+/* ============================================================================
+   DEFAULT ASSETS & DATA (Plurals folder + 10 Christmas Tree decorations)
+   ============================================================================ */
+const MAX_WORDS = 10;
+
+const DEFAULT_PLURALS = {
+  topic: "Plurals",
+  words: [
+    { word: "cute child", say: "cute child", emoji: "🧒", img: "plurals/cute child.png" },
+    { word: "cute children", say: "cute children", emoji: "👧👦", img: "plurals/cute children.png" },
+    { word: "short man", say: "short man", emoji: "🧍‍♂️", img: "plurals/short man.png" },
+    { word: "tall men", say: "tall men", emoji: "👨‍👦", img: "plurals/tall men.png" },
+    { word: "thin woman", say: "thin woman", emoji: "🧍‍♀️", img: "plurals/thin woman.png" },
+    { word: "fat women", say: "fat women", emoji: "👭", img: "plurals/fat women.png" },
+    { word: "grey mouse", say: "grey mouse", emoji: "🐭", img: "plurals/grey mouse.png" },
+    { word: "white mice", say: "white mice", emoji: "🐁", img: "plurals/white mice.png" },
+    { word: "one tooth", say: "one tooth", emoji: "🦷", img: "plurals/one tooth.png" },
+    { word: "lots of teeth", say: "lots of teeth", emoji: "😁", img: "plurals/lots of teeth.png" }
+  ]
+};
+
+const TREE_DECORATIONS = [
+  { id: "star", name: "Star", img: "images/star.png", isPresent: false },
+  { id: "angel", name: "Angel", img: "images/angel.png", isPresent: false },
+  { id: "ornament", name: "Ornament", img: "images/ornament.png", isPresent: false },
+  { id: "snowflake1", name: "Snowflake", img: "images/snowflake1.png", isPresent: false },
+  { id: "cone", name: "Pine Cone", img: "images/cone.png", isPresent: false },
+  { id: "deer", name: "Reindeer", img: "images/deer.png", isPresent: false },
+  { id: "house", name: "House", img: "images/house.png", isPresent: false },
+  { id: "lamp", name: "Lantern", img: "images/lamp.png", isPresent: false },
+  { id: "soldier", name: "Nutcracker", img: "images/soldier.png", isPresent: false },
+  { id: "present", name: "Present", img: "images/present.png", isPresent: true }
+];
+
+const STEPS_ORDER = ["flashcards", "snowflakes", "frost", "snowglobe", "tree"];
+
+// Background asset preloader so snow globe, frost window, and tree load smoothly
+const PRELOAD_ASSETS = [
+  "images/snowflake background.jpg",
+  "images/snowflake.png",
+  "images/frost background.jpg",
+  "images/frost.jpg",
+  "images/snow globe background.jpg",
+  "images/snow globe.png",
+  "images/Christmas tree.jpg",
+  ...TREE_DECORATIONS.map(d => d.img)
+];
+function preloadAssets() {
+  PRELOAD_ASSETS.forEach(src => {
+    const im = new Image();
+    im.src = src;
+  });
+}
+
+/* ============================================================================
+   APP STATE
+   ============================================================================ */
+const STORAGE_KEY = "winter_vocab_wonderland_v1";
+
+const state = {
+  topic: DEFAULT_PLURALS.topic,
+  words: JSON.parse(JSON.stringify(DEFAULT_PLURALS.words)),
+  currentStep: "flashcards",
+  soundEnabled: true,
+  showHearWordHelper: false,
+  completedSteps: new Set(),
+  cleanupCurrentGame: null
+};
+
+let teacherDirty = false;
+
+function syncHearWordHelperUI() {
+  document.body.classList.toggle("show-hear-helper", !!state.showHearWordHelper);
+  const chk = document.getElementById("hearWordHelperToggle");
+  if (chk) chk.checked = !!state.showHearWordHelper;
+}
+
+function loadSavedState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return;
+    const parsed = JSON.parse(raw);
+    if (parsed && Array.isArray(parsed.words) && parsed.words.length > 0) {
+      state.topic = parsed.topic || "Custom Set";
+      state.words = parsed.words.slice(0, MAX_WORDS);
+    }
+    if (parsed && typeof parsed.showHearWordHelper === "boolean") {
+      state.showHearWordHelper = parsed.showHearWordHelper;
+    }
+  } catch (e) {
+    console.warn("Could not load saved state:", e);
+  }
+}
+
+function saveState(markDirty = true) {
+  if (markDirty) teacherDirty = true;
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      topic: state.topic,
+      words: state.words,
+      showHearWordHelper: state.showHearWordHelper
+    }));
+  } catch (e) {
+    console.warn("Could not persist to localStorage:", e);
+  }
+  updateTopicDisplay();
+}
+
+function updateTopicDisplay() {
+  document.getElementById("topicDisplay").textContent = `${state.topic} (${state.words.length} word${state.words.length === 1 ? "" : "s"})`;
+}
+
+/* ============================================================================
+   SOUND ENGINE (Web Audio API + Web Speech API)
+   ============================================================================ */
+const Sound = (() => {
+  let ctx = null;
+  let scratchNode = null;
+  let scratchGain = null;
+  let scratchStopTimer = null;
+
+  function ensureCtx() {
+    if (!ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) ctx = new AC();
+    }
+    if (ctx && ctx.state === "suspended") ctx.resume();
+    return ctx;
+  }
+
+  function tone(freq, duration, type = "sine", vol = 0.14, delay = 0, endFreq = null) {
+    if (!state.soundEnabled) return;
+    const c = ensureCtx();
+    if (!c) return;
+    const t = c.currentTime + delay;
+    const osc = c.createOscillator();
+    const g = c.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, t);
+    if (endFreq) osc.frequency.exponentialRampToValueAtTime(endFreq, t + duration);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(vol, t + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + duration);
+    osc.connect(g);
+    g.connect(c.destination);
+    osc.start(t);
+    osc.stop(t + duration + 0.02);
+  }
+
+  function flip() {
+    tone(280, 0.12, "triangle", 0.08, 0, 520);
+    tone(520, 0.1, "sine", 0.05, 0.06, 680);
+  }
+
+  function correct() {
+    tone(523.25, 0.18, "triangle", 0.16, 0);
+    tone(659.25, 0.18, "triangle", 0.16, 0.08);
+    tone(783.99, 0.24, "sine", 0.18, 0.16);
+    tone(1046.5, 0.36, "sine", 0.14, 0.24);
+  }
+
+  function wrong() {
+    tone(220, 0.16, "sawtooth", 0.07, 0, 175);
+    tone(170, 0.2, "triangle", 0.09, 0.1, 130);
+  }
+
+  function melt() {
+    tone(660, 0.25, "sine", 0.04, 0, 260);
+  }
+
+  function pop() {
+    tone(420, 0.09, "sine", 0.12, 0, 740);
+  }
+
+  function letterChime(stepIndex = 0) {
+    const scale = [523.25, 587.33, 659.25, 739.99, 783.99, 880.0, 987.77, 1046.5, 1174.66, 1318.5];
+    const f = scale[stepIndex % scale.length];
+    tone(f, 0.16, "triangle", 0.15, 0);
+    tone(f * 2, 0.12, "sine", 0.05, 0.02);
+  }
+
+  function globeShake() {
+    if (!state.soundEnabled) return;
+    const freqs = [1318, 1568, 1760, 2093, 2349, 2637];
+    for (let i = 0; i < 16; i++) {
+      const f = freqs[i % freqs.length] + (Math.random() * 140 - 70);
+      tone(f, 0.14, "sine", 0.05, i * 0.068);
+    }
+  }
+
+  function fanfare() {
+    if (!state.soundEnabled) return;
+    const notes = [
+      [523.25, 0.16, 0.00],
+      [659.25, 0.16, 0.14],
+      [783.99, 0.16, 0.28],
+      [1046.5, 0.34, 0.42],
+      [880.00, 0.16, 0.72],
+      [987.77, 0.16, 0.86],
+      [1046.5, 0.55, 1.00]
+    ];
+    notes.forEach(([f, d, t]) => {
+      tone(f, d, "triangle", 0.18, t);
+      tone(f * 2, d * 0.85, "sine", 0.06, t);
+    });
+    [523.25, 659.25, 783.99, 1046.5, 1318.5, 1567.98].forEach((f, i) => {
+      tone(f, 0.45, "sine", 0.07, 1.1 + i * 0.06);
+    });
+  }
+
+  function startScratch(speed = 1) {
+    if (!state.soundEnabled) return;
+    const c = ensureCtx();
+    if (!c) return;
+    if (!scratchNode) {
+      const bufSize = c.sampleRate * 1.5;
+      const buf = c.createBuffer(1, bufSize, c.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < bufSize; i++) {
+        data[i] = (Math.random() * 2 - 1) * (i % 7 === 0 ? 1 : 0.65);
+      }
+      const src = c.createBufferSource();
+      src.buffer = buf;
+      src.loop = true;
+
+      const bandpass = c.createBiquadFilter();
+      bandpass.type = "bandpass";
+      bandpass.frequency.value = 2600;
+      bandpass.Q.value = 1.4;
+
+      const highpass = c.createBiquadFilter();
+      highpass.type = "highpass";
+      highpass.frequency.value = 1100;
+
+      const gain = c.createGain();
+      gain.gain.value = 0.0001;
+
+      src.connect(bandpass);
+      bandpass.connect(highpass);
+      highpass.connect(gain);
+      gain.connect(c.destination);
+      src.start();
+
+      scratchNode = src;
+      scratchGain = gain;
+    }
+    const targetVol = Math.min(0.16, 0.045 + speed * 0.015);
+    scratchGain.gain.setTargetAtTime(targetVol, c.currentTime, 0.03);
+
+    clearTimeout(scratchStopTimer);
+    scratchStopTimer = setTimeout(stopScratch, 90);
+  }
+
+  function stopScratch() {
+    if (scratchGain && ctx) {
+      scratchGain.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.04);
+    }
+  }
+
+  function speak(text) {
+    if (!state.soundEnabled || !text) return;
+    if (!("speechSynthesis" in window)) return;
+    try {
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = "en-US";
+      u.rate = 0.92;
+      u.pitch = 1.05;
+      window.speechSynthesis.speak(u);
+    } catch (e) {}
+  }
+
+  return { flip, correct, wrong, melt, pop, letterChime, globeShake, fanfare, startScratch, stopScratch, speak };
+})();
+
+/* ============================================================================
+   UTILITIES
+   ============================================================================ */
+function shuffle(arr) {
+  const copy = arr.slice();
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(showToast._timer);
+  showToast._timer = setTimeout(() => t.classList.remove("show"), 2800);
+}
+
+function burstSparkles(x, y, colors = ["#ffd86b", "#8ad8ff", "#ffffff", "#7ef2c4"]) {
+  const host = document.createElement("div");
+  host.className = "fx-burst";
+  host.style.left = x + "px";
+  host.style.top = y + "px";
+  for (let i = 0; i < 20; i++) {
+    const s = document.createElement("div");
+    s.className = "fx-spark";
+    const ang = (Math.PI * 2 * i) / 20 + Math.random() * 0.25;
+    const dist = 40 + Math.random() * 75;
+    s.style.setProperty("--dx", Math.cos(ang) * dist + "px");
+    s.style.setProperty("--dy", Math.sin(ang) * dist + "px");
+    s.style.background = colors[i % colors.length];
+    s.style.boxShadow = `0 0 10px ${colors[i % colors.length]}`;
+    host.appendChild(s);
+  }
+  document.body.appendChild(host);
+  setTimeout(() => host.remove(), 850);
+}
+
+function getWordSay(item) {
+  return (item.say && item.say.trim()) ? item.say.trim() : item.word;
+}
+
+/* ============================================================================
+   AMBIENT SNOWFALL BACKGROUND
+   ============================================================================ */
+(function initAmbientSnow() {
+  const canvas = document.getElementById("ambientSnow");
+  const ctx = canvas.getContext("2d");
+  let w = 0, h = 0;
+  const flakes = [];
+
+  function resize() {
+    w = canvas.width = window.innerWidth;
+    h = canvas.height = window.innerHeight;
+  }
+  resize();
+  window.addEventListener("resize", resize);
+
+  for (let i = 0; i < 75; i++) {
+    flakes.push({
+      x: Math.random() * window.innerWidth,
+      y: Math.random() * window.innerHeight,
+      r: 1.2 + Math.random() * 2.8,
+      vy: 0.4 + Math.random() * 1.0,
+      vx: (Math.random() - 0.5) * 0.5,
+      phase: Math.random() * Math.PI * 2
+    });
+  }
+
+  function loop(t) {
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = "rgba(235, 248, 255, 0.72)";
+    for (const f of flakes) {
+      f.y += f.vy;
+      f.x += f.vx + Math.sin(t * 0.0008 + f.phase) * 0.35;
+      if (f.y > h + 8) { f.y = -8; f.x = Math.random() * w; }
+      if (f.x < -8) f.x = w + 8;
+      if (f.x > w + 8) f.x = -8;
+      ctx.beginPath();
+      ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+})();
+
+/* ============================================================================
+   WELL DONE FUNFAIR CELEBRATION
+   ============================================================================ */
+const Funfair = (() => {
+  const overlay = document.getElementById("funfairOverlay");
+  const canvas = document.getElementById("funfairCanvas");
+  const ctx = canvas.getContext("2d");
+  const msgEl = document.getElementById("funfairMessage");
+  const nextBtn = document.getElementById("funfairNextBtn");
+  const replayBtn = document.getElementById("funfairReplayBtn");
+
+  let raf = null;
+  let particles = [];
+  let currentStepName = "";
+
+  function spawnConfetti() {
+    const colors = ["#ffd86b", "#8ad8ff", "#ff8598", "#7ef2c4", "#ffffff", "#c59bff"];
+    for (let i = 0; i < 120; i++) {
+      particles.push({
+        x: Math.random() * canvas.width,
+        y: -20 - Math.random() * canvas.height * 0.6,
+        vx: (Math.random() - 0.5) * 3.5,
+        vy: 2.2 + Math.random() * 3.6,
+        size: 6 + Math.random() * 7,
+        rot: Math.random() * Math.PI * 2,
+        vrot: (Math.random() - 0.5) * 0.16,
+        color: colors[i % colors.length],
+        shape: i % 3
+      });
+    }
+  }
+
+  function animate() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    for (const p of particles) {
+      p.x += p.vx + Math.sin(p.y * 0.02) * 0.7;
+      p.y += p.vy;
+      p.rot += p.vrot;
+      if (p.y > canvas.height + 20) {
+        p.y = -15;
+        p.x = Math.random() * canvas.width;
+      }
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot);
+      ctx.fillStyle = p.color;
+      if (p.shape === 0) {
+        ctx.fillRect(-p.size / 2, -p.size / 3, p.size, p.size * 0.65);
+      } else if (p.shape === 1) {
+        ctx.beginPath();
+        ctx.arc(0, 0, p.size / 2.2, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        ctx.font = `${p.size + 4}px sans-serif`;
+        ctx.fillText("❄", -p.size / 2, p.size / 2);
+      }
+      ctx.restore();
+    }
+    raf = requestAnimationFrame(animate);
+  }
+
+  function show(stepName, message) {
+    currentStepName = stepName;
+    state.completedSteps.add(stepName);
+    updateNavBadges();
+    msgEl.textContent = message;
+
+    const idx = STEPS_ORDER.indexOf(stepName);
+    const hasNext = idx >= 0 && idx < STEPS_ORDER.length - 1;
+    nextBtn.textContent = hasNext ? "Next Game →" : "Back to Flashcards 🃏";
+
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    particles = [];
+    spawnConfetti();
+    overlay.classList.add("show");
+    Sound.fanfare();
+    cancelAnimationFrame(raf);
+    animate();
+  }
+
+  function hide() {
+    overlay.classList.remove("show");
+    cancelAnimationFrame(raf);
+  }
+
+  replayBtn.addEventListener("click", () => {
+    hide();
+    switchStep(currentStepName);
+  });
+
+  nextBtn.addEventListener("click", () => {
+    hide();
+    const idx = STEPS_ORDER.indexOf(currentStepName);
+    const nextStep = (idx >= 0 && idx < STEPS_ORDER.length - 1) ? STEPS_ORDER[idx + 1] : STEPS_ORDER[0];
+    switchStep(nextStep);
+  });
+
+  return { show, hide };
+})();
+
+/* ============================================================================
+   STEP 1: FLASHCARDS
+   Reserved bottom space on front; mirrored image + delayed bottom term on back.
+   When turning back to front, term disappears first, then card turns cleanly!
+   ============================================================================ */
+function mountFlashcards(container) {
+  let deck = state.words.slice();
+  let idx = 0;
+  let flipped = false;
+  let animatingFlip = false;
+  let flipTimers = [];
+
+  function clearFlipTimers() {
+    flipTimers.forEach(t => clearTimeout(t));
+    flipTimers = [];
+    animatingFlip = false;
+  }
+
+  container.innerHTML = `
+    <div class="flashcards-view">
+      <div class="fc-stage">
+        <button class="fc-arrow" id="fcPrev" title="Previous Card">❮</button>
+        <div class="fc-scene" id="fcScene">
+          <div class="fc-card" id="fcCard">
+            <div class="fc-face fc-front">
+              <div class="fc-front-img-wrap">
+                <img id="fcFrontImg" alt="" />
+              </div>
+              <div class="fc-front-footer"></div>
+            </div>
+            <div class="fc-face fc-back">
+              <div class="fc-back-mirror">
+                <img id="fcBackMirrorImg" alt="" />
+              </div>
+              <div class="fc-back-footer" id="fcBackFooter">
+                <div class="fc-term" id="fcTerm"></div>
+                <button class="speak-btn" id="fcSpeakBtn">🔊 Listen</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <button class="fc-arrow" id="fcNext" title="Next Card">❯</button>
+      </div>
+
+      <div class="fc-controls frost-panel">
+        <span id="fcCounter" style="font-weight:800; font-size:14px; color:var(--sky);">1 / ${deck.length}</span>
+        <div class="fc-dots" id="fcDots"></div>
+        <button class="icon-btn" id="fcShuffleBtn">🔀 Shuffle</button>
+        <button class="primary-btn" id="fcStartGamesBtn" style="padding:7px 15px; font-size:13px;">Play Game 1 →</button>
+      </div>
+    </div>
+  `;
+
+  const cardEl = document.getElementById("fcCard");
+  const sceneEl = document.getElementById("fcScene");
+  const frontImg = document.getElementById("fcFrontImg");
+  const backMirrorImg = document.getElementById("fcBackMirrorImg");
+  const backFooter = document.getElementById("fcBackFooter");
+  const termEl = document.getElementById("fcTerm");
+  const speakBtn = document.getElementById("fcSpeakBtn");
+  const counterEl = document.getElementById("fcCounter");
+  const dotsEl = document.getElementById("fcDots");
+
+  function renderDots() {
+    dotsEl.innerHTML = "";
+    deck.forEach((_, i) => {
+      const d = document.createElement("div");
+      d.className = "fc-dot" + (i === idx ? " active" : "");
+      d.addEventListener("click", () => goTo(i));
+      dotsEl.appendChild(d);
+    });
+  }
+
+  function renderCard() {
+    clearFlipTimers();
+    const item = deck[idx];
+    if (!item) return;
+    flipped = false;
+    backFooter.classList.remove("term-visible");
+    cardEl.classList.remove("flipped", "turning");
+    frontImg.src = item.img;
+    frontImg.alt = item.word;
+    backMirrorImg.src = item.img;
+    backMirrorImg.alt = "";
+    termEl.textContent = item.word;
+    counterEl.textContent = `${idx + 1} / ${deck.length}`;
+    renderDots();
+  }
+
+  function flipCard() {
+    if (animatingFlip) return;
+    clearFlipTimers();
+    animatingFlip = true;
+
+    if (!flipped) {
+      // Front -> Back: turn first, THEN reveal bottom term slightly after turning finishes!
+      flipped = true;
+      backFooter.classList.remove("term-visible");
+      cardEl.classList.add("turning", "flipped");
+      Sound.flip();
+
+      flipTimers.push(setTimeout(() => {
+        cardEl.classList.remove("turning");
+        backFooter.classList.add("term-visible");
+        if (deck[idx]) Sound.speak(getWordSay(deck[idx]));
+        animatingFlip = false;
+      }, 650));
+    } else {
+      // Back -> Front: hide term FIRST so there are zero glitches, THEN turn card back!
+      flipped = false;
+      backFooter.classList.remove("term-visible");
+
+      flipTimers.push(setTimeout(() => {
+        cardEl.classList.add("turning");
+        cardEl.classList.remove("flipped");
+        Sound.flip();
+
+        flipTimers.push(setTimeout(() => {
+          cardEl.classList.remove("turning");
+          animatingFlip = false;
+        }, 660));
+      }, 250));
+    }
+  }
+
+  function goTo(newIdx) {
+    idx = (newIdx + deck.length) % deck.length;
+    Sound.pop();
+    renderCard();
+  }
+
+  sceneEl.addEventListener("click", (e) => {
+    if (e.target.closest("#fcSpeakBtn")) return;
+    flipCard();
+  });
+
+  speakBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    if (deck[idx]) Sound.speak(getWordSay(deck[idx]));
+  });
+
+  document.getElementById("fcPrev").addEventListener("click", () => goTo(idx - 1));
+  document.getElementById("fcNext").addEventListener("click", () => goTo(idx + 1));
+  document.getElementById("fcShuffleBtn").addEventListener("click", () => {
+    deck = shuffle(deck);
+    idx = 0;
+    Sound.pop();
+    renderCard();
+    showToast("Flashcards shuffled!");
+  });
+  document.getElementById("fcStartGamesBtn").addEventListener("click", () => {
+    state.completedSteps.add("flashcards");
+    updateNavBadges();
+    switchStep("snowflakes");
+  });
+
+  function onKey(e) {
+    if (document.getElementById("teacherModal").classList.contains("open")) return;
+    if (e.code === "Space" || e.code === "Enter") { e.preventDefault(); flipCard(); }
+    else if (e.code === "ArrowRight") goTo(idx + 1);
+    else if (e.code === "ArrowLeft") goTo(idx - 1);
+  }
+  window.addEventListener("keydown", onKey);
+
+  renderCard();
+  return () => {
+    clearFlipTimers();
+    window.removeEventListener("keydown", onKey);
+  };
+}
+
+/* ============================================================================
+   GAME 1: FALLING SNOWFLAKES
+   Continuous snowfall: clicking the right snowflake ONLY bursts that flake,
+   while all other snowflakes keep falling smoothly without cutting or resetting!
+   ============================================================================ */
+function mountSnowflakesGame(container) {
+  const queue = shuffle(state.words);
+  let roundIdx = 0;
+  let streak = 0;
+  let rafId = null;
+  let flakes = [];
+  let windStreaks = [];
+  let gameFinished = false;
+  let windTime = 0;
+
+  container.innerHTML = `
+    <div class="stage-wide" id="sfStage">
+      <img class="stage-bg" src="images/snowflake background.jpg" alt="" />
+      <canvas id="sfWindCanvas"></canvas>
+
+      <div class="game-hud-top">
+        <div class="prompt-card frost-panel">
+          <div class="prompt-thumb"><img id="sfTargetImg" alt="" /></div>
+          <div class="prompt-info">
+            <span class="prompt-label">Catch the Snowflake</span>
+            <button class="speak-btn game-hear-btn" id="sfSpeakBtn">🔊 Hear Word</button>
+          </div>
+        </div>
+        <div class="hud-right-stack">
+          <div class="hud-pill frost-panel">
+            <span>❄️</span>
+            <span id="sfProgress">1 / ${queue.length}</span>
+          </div>
+          <div class="hud-pill frost-panel streak-pill" id="sfStreak"></div>
+        </div>
+      </div>
+
+      <div class="sf-layer" id="sfLayer"></div>
+      <div class="stage-progress-track"><div class="stage-progress-fill" id="sfBar"></div></div>
+    </div>
+  `;
+
+  const stage = document.getElementById("sfStage");
+  const windCanvas = document.getElementById("sfWindCanvas");
+  const wCtx = windCanvas.getContext("2d");
+  const layer = document.getElementById("sfLayer");
+  const targetImg = document.getElementById("sfTargetImg");
+  const progressEl = document.getElementById("sfProgress");
+  const streakEl = document.getElementById("sfStreak");
+  const barEl = document.getElementById("sfBar");
+
+  document.getElementById("sfSpeakBtn").addEventListener("click", () => {
+    if (queue[roundIdx]) Sound.speak(getWordSay(queue[roundIdx]));
+  });
+
+  function resizeWind() {
+    windCanvas.width = stage.clientWidth || 1200;
+    windCanvas.height = stage.clientHeight || 650;
+  }
+  resizeWind();
+  window.addEventListener("resize", resizeWind);
+
+  for (let i = 0; i < 14; i++) {
+    windStreaks.push({
+      x: Math.random() * 1400,
+      y: 60 + Math.random() * 520,
+      len: 70 + Math.random() * 110,
+      alpha: 0.06 + Math.random() * 0.12,
+      speed: 1.0 + Math.random() * 0.8
+    });
+  }
+
+  function updateStreakUI() {
+    if (streak >= 2) {
+      streakEl.textContent = `🔥 ${streak} Streak!`;
+      streakEl.classList.add("show");
+    } else {
+      streakEl.classList.remove("show");
+    }
+  }
+
+  function setFlakeWord(flake, wordObj) {
+    flake.wordObj = wordObj;
+    flake.el.querySelector(".sf-label").textContent = wordObj.word;
+  }
+
+  function hasActiveTargetFlake(excludeFlake = null) {
+    const target = queue[roundIdx];
+    if (!target) return true;
+    const stageH = stage.clientHeight || 650;
+    return flakes.some(f =>
+      f !== excludeFlake &&
+      !f.melting &&
+      !f.caught &&
+      f.wordObj.word === target.word &&
+      f.y < stageH * 0.62
+    );
+  }
+
+  function pickWordForRespawn(flake) {
+    const target = queue[roundIdx];
+    if (target && !hasActiveTargetFlake(flake)) {
+      return target;
+    }
+    const activeWords = new Set(
+      flakes.filter(f => f !== flake && !f.caught).map(f => f.wordObj.word)
+    );
+    const candidates = state.words.filter(w => !activeWords.has(w.word));
+    const pool = candidates.length > 0 ? candidates : state.words;
+    return pool[Math.floor(Math.random() * pool.length)];
+  }
+
+  function respawnFlakeAtTop(flake, forceWord = null) {
+    if (!flake.el.isConnected) return;
+    const stageW = stage.clientWidth || 1200;
+    const leftSafe = Math.min(280, stageW * 0.25);
+    const nextWord = forceWord || pickWordForRespawn(flake);
+    setFlakeWord(flake, nextWord);
+
+    flake.el.classList.remove("melting");
+    flake.el.style.transition = "";
+    flake.el.style.opacity = "1";
+    flake.el.style.pointerEvents = "auto";
+    flake.y = -flake.size - Math.random() * 70;
+    flake.x = leftSafe + Math.random() * Math.max(140, stageW - leftSafe - flake.size * 0.6);
+    flake.vy = 42 + Math.random() * 22;
+    flake.melting = false;
+    flake.caught = false;
+  }
+
+  function updateTargetPrompt() {
+    const target = queue[roundIdx];
+    if (!target) return;
+    targetImg.src = target.img;
+    targetImg.alt = target.word;
+    progressEl.textContent = `${roundIdx + 1} / ${queue.length}`;
+    barEl.style.width = ((roundIdx / queue.length) * 100) + "%";
+  }
+
+  function createFlake(wordObj, laneIndex, totalLanes, initialYOffset) {
+    const el = document.createElement("div");
+    el.className = "sf-item";
+    el.innerHTML = `
+      <img class="sf-img" src="images/snowflake.png" alt="" />
+      <div class="sf-label"></div>
+    `;
+    el.querySelector(".sf-label").textContent = wordObj.word;
+
+    const stageW = stage.clientWidth || 1200;
+    const size = Math.max(165, Math.min(238, stageW * 0.175));
+    el.style.width = size + "px";
+    el.style.height = size + "px";
+
+    const leftSafe = Math.min(280, stageW * 0.25);
+    const rightSafe = size * 0.55;
+    const usableW = Math.max(260, stageW - leftSafe - rightSafe);
+    const baseX = leftSafe + ((laneIndex + 0.5) / totalLanes) * usableW + (Math.random() - 0.5) * 40;
+
+    const flake = {
+      el,
+      wordObj,
+      x: baseX,
+      y: -size - initialYOffset,
+      size,
+      vy: 42 + Math.random() * 22,
+      vxBase: (Math.random() - 0.5) * 32,
+      swayAmp: 42 + Math.random() * 48,
+      swayFreq: 0.72 + Math.random() * 0.65,
+      phase: Math.random() * Math.PI * 2,
+      rot: Math.random() * 360,
+      vrot: (Math.random() - 0.5) * 26,
+      melting: false,
+      caught: false
+    };
+
+    el.addEventListener("pointerdown", (e) => {
+      e.stopPropagation();
+      if (gameFinished || flake.melting || flake.caught) return;
+      const target = queue[roundIdx];
+      const rect = el.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+
+      if (flake.wordObj.word === target.word) {
+        // ONLY this snowflake bursts & respawns; all other snowflakes keep falling smoothly!
+        flake.caught = true;
+        streak++;
+        updateStreakUI();
+        Sound.correct();
+        Sound.speak(getWordSay(target));
+        burstSparkles(cx, cy);
+
+        el.style.pointerEvents = "none";
+        el.style.transition = "transform 0.34s ease, opacity 0.34s ease";
+        el.style.opacity = "0";
+        el.style.transform += " scale(1.38)";
+
+        roundIdx++;
+        barEl.style.width = ((roundIdx / queue.length) * 100) + "%";
+
+        if (roundIdx >= queue.length) {
+          gameFinished = true;
+          setTimeout(() => {
+            Funfair.show("snowflakes", `You caught all ${queue.length} falling snowflakes!`);
+          }, 550);
+        } else {
+          // Smoothly advance the target image while existing snowflakes keep falling!
+          updateTargetPrompt();
+          setTimeout(() => {
+            if (gameFinished) return;
+            const nextTarget = queue[roundIdx];
+            const needsTarget = !hasActiveTargetFlake(flake);
+            respawnFlakeAtTop(flake, needsTarget ? nextTarget : null);
+          }, 420);
+        }
+      } else {
+        streak = 0;
+        updateStreakUI();
+        Sound.wrong();
+        el.classList.remove("wrong-shake");
+        void el.offsetWidth;
+        el.classList.add("wrong-shake");
+      }
+    });
+
+    layer.appendChild(el);
+    return flake;
+  }
+
+  function initContinuousSnowflakes() {
+    updateTargetPrompt();
+    const target = queue[roundIdx];
+    const distractors = shuffle(state.words.filter(w => w.word !== target.word)).slice(0, Math.min(4, state.words.length - 1));
+    const initialWords = shuffle([target, ...distractors]);
+
+    initialWords.forEach((w, i) => {
+      const stagger = i * 110 + Math.random() * 45;
+      flakes.push(createFlake(w, i, initialWords.length, stagger));
+    });
+  }
+
+  let lastTs = performance.now();
+  function tick(ts) {
+    const dt = Math.min(0.05, (ts - lastTs) / 1000);
+    lastTs = ts;
+    windTime += dt;
+
+    const stageW = stage.clientWidth || 1200;
+    const stageH = stage.clientHeight || 650;
+    const windGust = Math.sin(windTime * 0.62) * 72 + Math.sin(windTime * 1.42) * 34;
+
+    wCtx.clearRect(0, 0, windCanvas.width, windCanvas.height);
+    const gustStrength = Math.abs(windGust) / 105;
+    if (gustStrength > 0.15) {
+      wCtx.lineCap = "round";
+      for (const s of windStreaks) {
+        s.x += windGust * 3.1 * s.speed * dt;
+        s.y += Math.sin(windTime * 1.8 + s.len) * 14 * dt;
+        if (s.x > stageW + s.len) { s.x = -s.len; s.y = 40 + Math.random() * (stageH - 120); }
+        if (s.x < -s.len) { s.x = stageW + s.len; s.y = 40 + Math.random() * (stageH - 120); }
+        const grad = wCtx.createLinearGradient(s.x, s.y, s.x + s.len, s.y);
+        grad.addColorStop(0, "rgba(210, 240, 255, 0)");
+        grad.addColorStop(0.5, `rgba(210, 240, 255, ${s.alpha * gustStrength})`);
+        grad.addColorStop(1, "rgba(210, 240, 255, 0)");
+        wCtx.strokeStyle = grad;
+        wCtx.lineWidth = 2;
+        wCtx.beginPath();
+        wCtx.moveTo(s.x, s.y);
+        wCtx.quadraticCurveTo(s.x + s.len * 0.5, s.y - 10 * Math.sign(windGust), s.x + s.len, s.y);
+        wCtx.stroke();
+      }
+    }
+
+    for (const f of flakes) {
+      if (f.melting || f.caught) continue;
+      f.y += f.vy * dt;
+      f.x += (f.vxBase + windGust + Math.cos(windTime * f.swayFreq + f.phase) * f.swayAmp) * dt;
+      f.rot += f.vrot * dt;
+
+      if (f.x < -f.size * 0.45) f.x = stageW + f.size * 0.35;
+      if (f.x > stageW + f.size * 0.45) f.x = -f.size * 0.35;
+
+      if (f.y + f.size * 0.72 >= stageH - 12) {
+        f.melting = true;
+        Sound.melt();
+        f.el.classList.add("melting");
+        f.el.style.transform = `translate(${f.x - f.size / 2}px, ${stageH - f.size * 0.45}px) scaleY(0.18) scaleX(1.35)`;
+        f.el.style.opacity = "0";
+
+        const puddle = document.createElement("div");
+        puddle.className = "sf-puddle";
+        puddle.style.left = (f.x - 52) + "px";
+        layer.appendChild(puddle);
+        setTimeout(() => puddle.remove(), 950);
+
+        setTimeout(() => {
+          if (!gameFinished) respawnFlakeAtTop(f);
+        }, 720);
+      } else {
+        f.el.style.transform = `translate(${f.x - f.size / 2}px, ${f.y}px)`;
+        const imgEl = f.el.querySelector(".sf-img");
+        if (imgEl) imgEl.style.transform = `rotate(${f.rot}deg)`;
+      }
+    }
+    rafId = requestAnimationFrame(tick);
+  }
+
+  initContinuousSnowflakes();
+  rafId = requestAnimationFrame(tick);
+
+  return () => {
+    cancelAnimationFrame(rafId);
+    window.removeEventListener("resize", resizeWind);
+  };
+}
+
+/* ============================================================================
+   GAME 2: FROST SCRATCH
+   Hand cursor, smaller scratch radius, items ONLY on the snowy ground,
+   non-scratchable wooden frame, plus falling ice-shaving particles!
+   ============================================================================ */
+function mountFrostGame(container) {
+  const queue = shuffle(state.words);
+  let roundIdx = 0;
+  let streak = 0;
+  let locked = false;
+  let rafId = null;
+
+  // Inner glass pane bounds matching frost.jpg wooden window frame
+  const PANE = { left: 0.068, right: 0.932, top: 0.098, bottom: 0.908 };
+
+  // Finer scratch coverage grid for tighter scratch radius
+  const GRID_W = 64, GRID_H = 36;
+  let scratchGrid = new Uint8Array(GRID_W * GRID_H);
+  let placedItems = [];
+  let iceChips = [];
+
+  container.innerHTML = `
+    <div class="stage-wide" id="frostStage">
+      <img class="stage-bg fill-exact" src="images/frost background.jpg" alt="" />
+      <div class="frost-items-layer" id="frostItemsLayer"></div>
+      <canvas id="frostCanvas"></canvas>
+      <canvas id="frostFlakesCanvas"></canvas>
+
+      <div class="game-hud-top">
+        <div class="prompt-card horizontal frost-panel">
+          <div class="prompt-info">
+            <span class="prompt-label">Scratch & Find on the Snow</span>
+            <div class="prompt-word" id="frostTargetWord"></div>
+            <button class="speak-btn game-hear-btn" id="frostSpeakBtn">🔊 Hear Word</button>
+          </div>
+        </div>
+        <div class="hud-right-stack">
+          <div class="hud-pill frost-panel">
+            <span>🪟</span>
+            <span id="frostProgress">1 / ${queue.length}</span>
+          </div>
+          <div class="hud-pill frost-panel streak-pill" id="frostStreak"></div>
+        </div>
+      </div>
+
+      <div class="frost-hint-bar frost-panel">🤚 Rub the frosted glass to search the snowy ground, then click the right picture!</div>
+      <div class="stage-progress-track"><div class="stage-progress-fill" id="frostBar"></div></div>
+    </div>
+  `;
+
+  const stage = document.getElementById("frostStage");
+  const itemsLayer = document.getElementById("frostItemsLayer");
+  const canvas = document.getElementById("frostCanvas");
+  const ctx = canvas.getContext("2d");
+  const flakesCanvas = document.getElementById("frostFlakesCanvas");
+  const fCtx = flakesCanvas.getContext("2d");
+  const targetWordEl = document.getElementById("frostTargetWord");
+  const progressEl = document.getElementById("frostProgress");
+  const streakEl = document.getElementById("frostStreak");
+  const barEl = document.getElementById("frostBar");
+
+  document.getElementById("frostSpeakBtn").addEventListener("click", () => {
+    if (queue[roundIdx]) Sound.speak(getWordSay(queue[roundIdx]));
+  });
+
+  function updateStreakUI() {
+    if (streak >= 2) {
+      streakEl.textContent = `🔥 ${streak} Streak!`;
+      streakEl.classList.add("show");
+    } else {
+      streakEl.classList.remove("show");
+    }
+  }
+
+  const frostImg = new Image();
+  let frostLoaded = false;
+  frostImg.onload = () => {
+    frostLoaded = true;
+    resetFrostCanvas();
+  };
+  frostImg.src = "images/frost.jpg";
+
+  function resetFrostCanvas() {
+    const w = stage.clientWidth || 1200;
+    const h = stage.clientHeight || 650;
+    canvas.width = w;
+    canvas.height = h;
+    flakesCanvas.width = w;
+    flakesCanvas.height = h;
+    scratchGrid.fill(0);
+    if (frostLoaded) {
+      ctx.globalCompositeOperation = "source-over";
+      ctx.clearRect(0, 0, w, h);
+      ctx.drawImage(frostImg, 0, 0, w, h);
+    }
+  }
+
+  // Ground-ONLY slots on the snowy landscape inside the window (y: 62%..81%) — never floating in the sky!
+  const GROUND_SLOTS = [
+    { x: 0.16, y: 0.77 }, // snowy ground left
+    { x: 0.29, y: 0.68 }, // left snow slope
+    { x: 0.42, y: 0.78 }, // center-left snow path
+    { x: 0.55, y: 0.66 }, // snow slope toward cabin
+    { x: 0.68, y: 0.79 }, // center-right snowbank
+    { x: 0.82, y: 0.73 }  // right snowy bushes/ground
+  ];
+
+  function setupRound() {
+    locked = false;
+    itemsLayer.innerHTML = "";
+    placedItems = [];
+    const target = queue[roundIdx];
+    targetWordEl.textContent = target.word;
+    progressEl.textContent = `${roundIdx + 1} / ${queue.length}`;
+    barEl.style.width = ((roundIdx / queue.length) * 100) + "%";
+
+    const distractors = shuffle(state.words.filter(w => w.word !== target.word)).slice(0, Math.min(5, state.words.length - 1));
+    const roundWords = shuffle([target, ...distractors]);
+    const chosenSlots = shuffle(GROUND_SLOTS).slice(0, roundWords.length);
+
+    roundWords.forEach((w, i) => {
+      const slot = chosenSlots[i];
+      const jitterX = (Math.random() - 0.5) * 0.03;
+      const jitterY = (Math.random() - 0.5) * 0.025;
+      const nx = Math.max(0.13, Math.min(0.86, slot.x + jitterX));
+      const ny = Math.max(0.62, Math.min(0.82, slot.y + jitterY));
+
+      const el = document.createElement("div");
+      el.className = "frost-hidden-item";
+      el.style.left = (nx * 100) + "%";
+      el.style.top = (ny * 100) + "%";
+      el.innerHTML = `<img src="${w.img}" alt="${w.word}" />`;
+      itemsLayer.appendChild(el);
+
+      placedItems.push({ wordObj: w, nx, ny, el });
+    });
+
+    resetFrostCanvas();
+  }
+
+  function isInsidePane(nx, ny) {
+    return nx >= PANE.left && nx <= PANE.right && ny >= PANE.top && ny <= PANE.bottom;
+  }
+
+  function markGridScratched(nx, ny, radiusNormX, radiusNormY) {
+    const gx0 = Math.max(0, Math.floor((nx - radiusNormX) * GRID_W));
+    const gx1 = Math.min(GRID_W - 1, Math.ceil((nx + radiusNormX) * GRID_W));
+    const gy0 = Math.max(0, Math.floor((ny - radiusNormY) * GRID_H));
+    const gy1 = Math.min(GRID_H - 1, Math.ceil((ny + radiusNormY) * GRID_H));
+    for (let gy = gy0; gy <= gy1; gy++) {
+      for (let gx = gx0; gx <= gx1; gx++) {
+        scratchGrid[gy * GRID_W + gx] = 1;
+      }
+    }
+  }
+
+  function isItemScratched(item) {
+    const gx = Math.max(0, Math.min(GRID_W - 1, Math.floor(item.nx * GRID_W)));
+    const gy = Math.max(0, Math.min(GRID_H - 1, Math.floor(item.ny * GRID_H)));
+    let hits = 0;
+    for (let dy = -2; dy <= 2; dy++) {
+      for (let dx = -2; dx <= 2; dx++) {
+        const cx = gx + dx, cy = gy + dy;
+        if (cx >= 0 && cx < GRID_W && cy >= 0 && cy < GRID_H) {
+          hits += scratchGrid[cy * GRID_W + cx];
+        }
+      }
+    }
+    return hits >= 3;
+  }
+
+  function spawnIceChips(x, y) {
+    for (let i = 0; i < 4; i++) {
+      iceChips.push({
+        x: x + (Math.random() - 0.5) * 16,
+        y: y + (Math.random() - 0.5) * 16,
+        vx: (Math.random() - 0.5) * 2.4,
+        vy: -1.2 + Math.random() * 1.4,
+        r: 1.5 + Math.random() * 2.5,
+        life: 1.0
+      });
+    }
+  }
+
+  function animateChips() {
+    fCtx.clearRect(0, 0, flakesCanvas.width, flakesCanvas.height);
+    for (let i = iceChips.length - 1; i >= 0; i--) {
+      const c = iceChips[i];
+      c.x += c.vx;
+      c.y += c.vy;
+      c.vy += 0.14;
+      c.life -= 0.032;
+      if (c.life <= 0) {
+        iceChips.splice(i, 1);
+        continue;
+      }
+      fCtx.fillStyle = `rgba(225, 246, 255, ${c.life * 0.9})`;
+      fCtx.beginPath();
+      fCtx.arc(c.x, c.y, c.r, 0, Math.PI * 2);
+      fCtx.fill();
+    }
+    rafId = requestAnimationFrame(animateChips);
+  }
+  rafId = requestAnimationFrame(animateChips);
+
+  let isDrawing = false;
+  let lastPt = null;
+  let totalDragDist = 0;
+
+  function scratchAt(clientX, clientY) {
+    const rect = canvas.getBoundingClientRect();
+    const x = (clientX - rect.left) * (canvas.width / rect.width);
+    const y = (clientY - rect.top) * (canvas.height / rect.height);
+    const nx = x / canvas.width;
+    const ny = y / canvas.height;
+
+    if (!isInsidePane(nx, ny)) {
+      lastPt = null;
+      return;
+    }
+
+    // Smaller, more challenging scratch radius!
+    const radius = Math.max(13, canvas.width * 0.017);
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(
+      PANE.left * canvas.width,
+      PANE.top * canvas.height,
+      (PANE.right - PANE.left) * canvas.width,
+      (PANE.bottom - PANE.top) * canvas.height
+    );
+    ctx.clip();
+
+    ctx.globalCompositeOperation = "destination-out";
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.lineWidth = radius * 2;
+
+    if (lastPt) {
+      const dist = Math.hypot(x - lastPt.x, y - lastPt.y);
+      totalDragDist += dist;
+      ctx.beginPath();
+      ctx.moveTo(lastPt.x, lastPt.y);
+      ctx.lineTo(x, y);
+      ctx.stroke();
+      if (dist > 1.5) {
+        Sound.startScratch(dist / 5);
+        spawnIceChips(x, y);
+      }
+    } else {
+      ctx.beginPath();
+      ctx.arc(x, y, radius, 0, Math.PI * 2);
+      ctx.fill();
+      spawnIceChips(x, y);
+    }
+    ctx.restore();
+
+    markGridScratched(nx, ny, radius / canvas.width, radius / canvas.height);
+    lastPt = { x, y };
+  }
+
+  function tryPickItem(clientX, clientY) {
+    if (locked) return;
+    const rect = canvas.getBoundingClientRect();
+    const nx = (clientX - rect.left) / rect.width;
+    const ny = (clientY - rect.top) / rect.height;
+
+    for (const item of placedItems) {
+      const dx = nx - item.nx;
+      const dy = (ny - item.ny) * (rect.height / rect.width);
+      if (Math.hypot(dx, dy) < 0.068 && isItemScratched(item)) {
+        const target = queue[roundIdx];
+        if (item.wordObj.word === target.word) {
+          locked = true;
+          streak++;
+          updateStreakUI();
+          item.el.classList.add("found");
+          Sound.stopScratch();
+          Sound.correct();
+          Sound.speak(getWordSay(target));
+          burstSparkles(clientX, clientY);
+          barEl.style.width = (((roundIdx + 1) / queue.length) * 100) + "%";
+          setTimeout(() => {
+            roundIdx++;
+            if (roundIdx >= queue.length) {
+              Funfair.show("frost", `You uncovered all ${queue.length} hidden pictures in the snow!`);
+            } else {
+              setupRound();
+            }
+          }, 900);
+        } else {
+          streak = 0;
+          updateStreakUI();
+          Sound.wrong();
+          item.el.classList.remove("wrong");
+          void item.el.offsetWidth;
+          item.el.classList.add("wrong");
+        }
+        return;
+      }
+    }
+  }
+
+  canvas.addEventListener("pointerdown", (e) => {
+    if (locked) return;
+    isDrawing = true;
+    totalDragDist = 0;
+    lastPt = null;
+    canvas.classList.add("scratching");
+    canvas.setPointerCapture(e.pointerId);
+    scratchAt(e.clientX, e.clientY);
+  });
+
+  canvas.addEventListener("pointermove", (e) => {
+    const rect = canvas.getBoundingClientRect();
+    const nx = (e.clientX - rect.left) / rect.width;
+    const ny = (e.clientY - rect.top) / rect.height;
+    canvas.classList.toggle("over-frame", !isInsidePane(nx, ny));
+    if (!isDrawing || locked) return;
+    scratchAt(e.clientX, e.clientY);
+  });
+
+  function endDraw(e) {
+    if (!isDrawing) return;
+    isDrawing = false;
+    lastPt = null;
+    canvas.classList.remove("scratching");
+    Sound.stopScratch();
+    if (totalDragDist < 20) {
+      tryPickItem(e.clientX, e.clientY);
+    }
+  }
+
+  canvas.addEventListener("pointerup", endDraw);
+  canvas.addEventListener("pointercancel", endDraw);
+
+  const onResize = () => { if (frostLoaded) resetFrostCanvas(); };
+  window.addEventListener("resize", onResize);
+
+  setupRound();
+
+  return () => {
+    Sound.stopScratch();
+    cancelAnimationFrame(rafId);
+    window.removeEventListener("resize", onResize);
+  };
+}
+
+/* ============================================================================
+   GAME 3: SNOW GLOBE
+   Two Modes:
+     1) "pictures" — Term in corner, find matching scattered picture in globe.
+     2) "letters"  — Big picture in corner, click scattered lowercase letters
+                     inside the globe in the correct order to spell the phrase!
+   ============================================================================ */
+function mountSnowGlobeGame(container, initialMode = "pictures") {
+  let mode = initialMode; // "pictures" | "letters"
+  let queue = shuffle(state.words);
+  let roundIdx = 0;
+  let streak = 0;
+  let locked = false;
+  let rafId = null;
+
+  container.innerHTML = `
+    <div class="stage-wide" id="globeStage">
+      <img class="stage-bg" src="images/snow globe background.jpg" alt="" />
+
+      <div class="game-hud-top">
+        <!-- Mode 1 Prompt (Term) -->
+        <div class="prompt-card horizontal frost-panel" id="globePromptWordCard">
+          <div class="prompt-info">
+            <span class="prompt-label">Find Inside the Snow Globe</span>
+            <div class="prompt-word" id="globeTargetWord"></div>
+            <div style="display:flex; gap:8px; margin-top:4px;">
+              <button class="speak-btn game-hear-btn" id="globeSpeakBtn1">🔊 Hear Word</button>
+              <button class="speak-btn" id="globeShakeBtn1">✨ Shake</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Mode 2 Prompt (Big Picture) -->
+        <div class="prompt-card frost-panel" id="globePromptImgCard" style="display:none;">
+          <div class="prompt-thumb"><img id="globeTargetImg" alt="" /></div>
+          <div class="prompt-info">
+            <span class="prompt-label">Click Letters in Order</span>
+            <div style="display:flex; gap:6px; flex-wrap:wrap; justify-content:center;">
+              <button class="speak-btn game-hear-btn" id="globeSpeakBtn2">🔊 Hear Word</button>
+              <button class="speak-btn" id="globeShakeBtn2">✨ Shake</button>
+              <button class="speak-btn" id="globeHintBtn">💡 Hint</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="hud-right-stack">
+          <div class="globe-mode-switch frost-panel">
+            <button class="mode-pill-btn ${mode === "pictures" ? "active" : ""}" id="modePicBtn">🖼️ Find Picture</button>
+            <button class="mode-pill-btn ${mode === "letters" ? "active" : ""}" id="modeLetterBtn">🔤 Spell Phrase</button>
+          </div>
+          <div class="hud-pill frost-panel">
+            <span>🔮</span>
+            <span id="globeProgress">1 / ${queue.length}</span>
+          </div>
+          <div class="hud-pill frost-panel streak-pill" id="globeStreak"></div>
+        </div>
+      </div>
+
+      <div class="globe-center-frame">
+        <div class="globe-wrapper" id="globeWrapper">
+          <img class="globe-base-img" id="globeBaseImg" src="images/snow globe.png" alt="" />
+          <div class="globe-interior" id="globeInterior">
+            <canvas id="globeSnowCanvas"></canvas>
+            <div class="globe-glass-sheen"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="spell-slots-bar frost-panel" id="spellSlotsBar" style="display:none;"></div>
+      <div class="stage-progress-track"><div class="stage-progress-fill" id="globeBar"></div></div>
+    </div>
+  `;
+
+  const wrapper = document.getElementById("globeWrapper");
+  const globeBaseImg = document.getElementById("globeBaseImg");
+  const interior = document.getElementById("globeInterior");
+  const snowCanvas = document.getElementById("globeSnowCanvas");
+  const sCtx = snowCanvas.getContext("2d");
+  const promptWordCard = document.getElementById("globePromptWordCard");
+  const promptImgCard = document.getElementById("globePromptImgCard");
+  const wordEl = document.getElementById("globeTargetWord");
+  const targetImgEl = document.getElementById("globeTargetImg");
+  const spellSlotsBar = document.getElementById("spellSlotsBar");
+  const progressEl = document.getElementById("globeProgress");
+  const streakEl = document.getElementById("globeStreak");
+  const barEl = document.getElementById("globeBar");
+  const modePicBtn = document.getElementById("modePicBtn");
+  const modeLetterBtn = document.getElementById("modeLetterBtn");
+
+  // Well-separated landing spots across the globe (roof, snowbanks, snowy path, pines)
+  // Minimum spacing guaranteed so every card's face stays clearly visible!
+  const GLOBE_SPOTS = [
+    { x: 25, y: 40 }, // left pine / upper left
+    { x: 50, y: 28 }, // top-center sky / cottage roof peak
+    { x: 75, y: 40 }, // right pine / upper right
+    { x: 24, y: 67 }, // left snowy bank
+    { x: 50, y: 76 }, // front center snowy path
+    { x: 76, y: 67 }, // right snowy ground
+    { x: 48, y: 52 }  // cottage roof / center yard
+  ];
+
+  // Pick well-spaced non-overlapping spots for `count` cards inside the dome
+  function pickSpacedCardSpots(count) {
+    const outer = shuffle(GLOBE_SPOTS.slice(0, 6));
+    const chosen = outer.slice(0, Math.min(count, outer.length));
+    if (count > chosen.length) chosen.push(GLOBE_SPOTS[6]);
+    return chosen.map(sp => ({
+      x: Math.max(18, Math.min(82, sp.x + randRange(-2.5, 2.5))),
+      y: Math.max(22, Math.min(80, sp.y + randRange(-2.2, 2.2)))
+    }));
+  }
+
+  // Realistic 3D card landing pose archetypes (always keeping the front face visible!)
+  function randRange(min, max) {
+    return min + Math.random() * (max - min);
+  }
+  function createCardPoses(count) {
+    const archetypes = [
+      // Face-front upright with gentle natural tilt
+      () => ({ rx: randRange(6, 18),  ry: randRange(-12, 12), rz: randRange(-12, 12) }),
+      // Resting flat-ish / angled back on the snow ground
+      () => ({ rx: randRange(36, 48), ry: randRange(-16, 16), rz: randRange(-24, 24) }),
+      // Resting on its left side (~75-100 deg)
+      () => ({ rx: randRange(12, 30), ry: randRange(-18, 18), rz: randRange(-100, -72) }),
+      // Resting on its right side (~72-100 deg)
+      () => ({ rx: randRange(12, 30), ry: randRange(-18, 18), rz: randRange(72, 100) }),
+      // Upside down (face-up, rotated ~158-202 deg)
+      () => ({ rx: randRange(12, 34), ry: randRange(-16, 16), rz: randRange(158, 202) }),
+      // Leaning diagonally with perspective slant against roof/tree
+      () => {
+        const dir = Math.random() > 0.5 ? 1 : -1;
+        return { rx: randRange(18, 34), ry: dir * randRange(24, 38), rz: dir * randRange(26, 52) };
+      }
+    ];
+    const picked = shuffle(archetypes);
+    const poses = [];
+    for (let i = 0; i < count; i++) {
+      poses.push(picked[i % picked.length]());
+    }
+    return poses;
+  }
+
+  // Generate well-spaced spots inside the circular glass dome for any number of lowercase letters
+  function generateLetterSpots(count) {
+    const spots = [];
+    // Golden-angle spiral inside a safe circle (radius 34% of dome) + gentle organic jitter
+    const maxR = count <= 8 ? 31 : 35;
+    for (let i = 0; i < count; i++) {
+      const frac = (i + 0.6) / count;
+      const r = Math.sqrt(frac) * maxR;
+      const theta = i * 2.3999632 + Math.random() * 0.25;
+      const x = 50 + Math.cos(theta) * r;
+      const y = 50 + Math.sin(theta) * r;
+      spots.push({
+        x: Math.max(16, Math.min(84, x)),
+        y: Math.max(17, Math.min(82, y))
+      });
+    }
+    return shuffle(spots);
+  }
+
+  let particles = [];
+  let cloudPuffs = [];
+  let globeEntities = []; // animated pictures OR lowercase letter tokens inside dome!
+  let stormIntensity = 0;
+  let settleStartTime = 0;
+  const SETTLE_DURATION_MS = 3500;
+  let isShakingPhase = false;
+  let onSettledCallback = null;
+
+  // Mode 2 spelling state
+  let targetChars = [];      // full phrase chars (lowercased, including spaces)
+  let requiredLetters = [];  // non-space lowercase chars in order
+  let letterCursor = 0;      // index into requiredLetters
+  let slotElements = [];     // DOM elements for non-space letter slots
+
+  function updateStreakUI() {
+    if (streak >= 2) {
+      streakEl.textContent = `🔥 ${streak} Streak!`;
+      streakEl.classList.add("show");
+    } else {
+      streakEl.classList.remove("show");
+    }
+  }
+
+  function initParticles() {
+    const dim = interior.clientWidth || 420;
+    snowCanvas.width = dim;
+    snowCanvas.height = dim;
+    particles = [];
+    for (let i = 0; i < 240; i++) {
+      const isGlitter = i % 3 === 0;
+      particles.push({
+        x: Math.random() * dim,
+        y: Math.random() * dim,
+        vx: (Math.random() - 0.5) * 2,
+        vy: 0.4 + Math.random() * 1.1,
+        r: isGlitter ? (1.8 + Math.random() * 2.5) : (2.4 + Math.random() * 4.2),
+        isGlitter,
+        color: isGlitter ? (i % 6 === 0 ? "#ffd86b" : "#b8ecff") : "#ffffff",
+        phase: Math.random() * Math.PI * 2
+      });
+    }
+    cloudPuffs = [];
+    for (let i = 0; i < 18; i++) {
+      cloudPuffs.push({
+        x: Math.random() * dim,
+        y: Math.random() * dim,
+        r: dim * (0.16 + Math.random() * 0.18),
+        ang: Math.random() * Math.PI * 2,
+        orbit: dim * (0.08 + Math.random() * 0.25),
+        spd: (Math.random() > 0.5 ? 1 : -1) * (0.0014 + Math.random() * 0.0018)
+      });
+    }
+  }
+
+  function triggerShake(onSettled, reshuffleSpots = false) {
+    stormIntensity = 1.0;
+    isShakingPhase = true;
+    settleStartTime = performance.now();
+    onSettledCallback = onSettled;
+
+    wrapper.classList.remove("shaking");
+    void wrapper.offsetWidth;
+    wrapper.classList.add("shaking");
+    Sound.globeShake();
+
+    for (const p of particles) {
+      const ang = Math.random() * Math.PI * 2;
+      const spd = 4.5 + Math.random() * 8.5;
+      p.vx = Math.cos(ang) * spd;
+      p.vy = Math.sin(ang) * spd - 3.0;
+    }
+
+    // Re-randomize landing positions & realistic 3D card angles when shaken again!
+    let newSpots = null;
+    let newPoses = null;
+    if (reshuffleSpots && mode === "pictures") {
+      const active = globeEntities.filter(e => !e.collected);
+      newSpots = pickSpacedCardSpots(active.length);
+      newPoses = createCardPoses(active.length);
+    }
+    let idx = 0;
+
+    for (const it of globeEntities) {
+      if (it.collected) continue;
+      if (newSpots && newPoses && it.isCard) {
+        it.targetX = newSpots[idx].x;
+        it.targetY = newSpots[idx].y;
+        it.restRx = newPoses[idx].rx;
+        it.restRy = newPoses[idx].ry;
+        it.restRz = newPoses[idx].rz;
+        idx++;
+      }
+      it.el.classList.remove("settled");
+      it.orbitAng = Math.random() * Math.PI * 2;
+      it.orbitSpd = (Math.random() > 0.5 ? 1 : -1) * (2.6 + Math.random() * 2.2);
+      it.orbitRad = 18 + Math.random() * 22;
+      it.spin = (Math.random() > 0.5 ? 1 : -1) * (160 + Math.random() * 180);
+      it.tumbleX = (Math.random() > 0.5 ? 1 : -1) * randRange(120, 260);
+      it.tumbleY = (Math.random() > 0.5 ? 1 : -1) * randRange(120, 260);
+      it.liftY = 18 + Math.random() * 26;
+    }
+  }
+
+  function updateModeVisibility() {
+    modePicBtn.classList.toggle("active", mode === "pictures");
+    modeLetterBtn.classList.toggle("active", mode === "letters");
+    promptWordCard.style.display = mode === "pictures" ? "flex" : "none";
+    promptImgCard.style.display = mode === "letters" ? "flex" : "none";
+    spellSlotsBar.style.display = mode === "letters" ? "flex" : "none";
+  }
+
+  function renderSpellSlots() {
+    spellSlotsBar.innerHTML = "";
+    slotElements = [];
+    let nonSpaceIdx = 0;
+    for (const ch of targetChars) {
+      if (ch === " ") {
+        const sp = document.createElement("div");
+        sp.className = "spell-space";
+        spellSlotsBar.appendChild(sp);
+      } else {
+        const slot = document.createElement("div");
+        slot.className = "spell-slot" + (nonSpaceIdx === letterCursor ? " next-slot" : "");
+        slot.textContent = nonSpaceIdx < letterCursor ? ch : "";
+        if (nonSpaceIdx < letterCursor) slot.classList.add("filled");
+        spellSlotsBar.appendChild(slot);
+        slotElements.push(slot);
+        nonSpaceIdx++;
+      }
+    }
+  }
+
+  function setupRound() {
+    locked = true;
+    updateModeVisibility();
+    const target = queue[roundIdx];
+    progressEl.textContent = `${roundIdx + 1} / ${queue.length}`;
+    barEl.style.width = ((roundIdx / queue.length) * 100) + "%";
+
+    interior.querySelectorAll(".globe-item, .globe-letter").forEach(el => el.remove());
+    globeEntities = [];
+
+    if (mode === "pictures") {
+      wordEl.textContent = target.word;
+      const distractors = shuffle(state.words.filter(w => w.word !== target.word)).slice(0, Math.min(5, state.words.length - 1));
+      const roundWords = shuffle([target, ...distractors]);
+      const spots = pickSpacedCardSpots(roundWords.length);
+      const poses = createCardPoses(roundWords.length);
+
+      roundWords.forEach((w, i) => {
+        const sp = spots[i];
+        const pose = poses[i];
+        const itemEl = document.createElement("div");
+        itemEl.className = "globe-item";
+        itemEl.innerHTML = `<img src="${w.img}" alt="${w.word}" />`;
+
+        const entity = {
+          el: itemEl,
+          isCard: true,
+          targetX: sp.x,
+          targetY: sp.y,
+          restRx: pose.rx,
+          restRy: pose.ry,
+          restRz: pose.rz,
+          tumbleX: 0,
+          tumbleY: 0,
+          orbitAng: 0,
+          orbitSpd: 3,
+          orbitRad: 20,
+          spin: 0,
+          liftY: 20,
+          wrongShakeUntil: 0,
+          collected: false
+        };
+
+        itemEl.addEventListener("click", () => {
+          if (locked) return;
+          const rect = itemEl.getBoundingClientRect();
+          const cx = rect.left + rect.width / 2;
+          const cy = rect.top + rect.height / 2;
+
+          if (w.word === target.word) {
+            locked = true;
+            streak++;
+            updateStreakUI();
+            itemEl.classList.add("found");
+            Sound.correct();
+            Sound.speak(getWordSay(target));
+            burstSparkles(cx, cy);
+            barEl.style.width = (((roundIdx + 1) / queue.length) * 100) + "%";
+            setTimeout(() => {
+              roundIdx++;
+              if (roundIdx >= queue.length) {
+                Funfair.show("snowglobe", `You spotted all ${queue.length} treasures in the snow globe!`);
+              } else {
+                setupRound();
+              }
+            }, 950);
+          } else {
+            streak = 0;
+            updateStreakUI();
+            Sound.wrong();
+            entity.wrongShakeUntil = performance.now() + 420;
+          }
+        });
+
+        interior.insertBefore(itemEl, snowCanvas);
+        globeEntities.push(entity);
+      });
+    } else {
+      // MODE 2: Big picture in corner, lowercase letters scattered inside the snow globe!
+      targetImgEl.src = target.img;
+      targetImgEl.alt = target.word;
+
+      const phraseLower = target.word.trim().toLowerCase().replace(/\s+/g, " ");
+      targetChars = Array.from(phraseLower);
+      requiredLetters = targetChars.filter(c => c !== " ");
+      letterCursor = 0;
+      renderSpellSlots();
+
+      const spots = generateLetterSpots(requiredLetters.length);
+
+      requiredLetters.forEach((ch, i) => {
+        const sp = spots[i];
+        const letterEl = document.createElement("div");
+        letterEl.className = "globe-letter";
+        letterEl.textContent = ch;
+
+        const entity = {
+          el: letterEl,
+          char: ch,
+          targetX: sp.x,
+          targetY: sp.y,
+          orbitAng: 0,
+          orbitSpd: 3,
+          orbitRad: 20,
+          spin: 0,
+          liftY: 20,
+          wrongShakeUntil: 0,
+          collected: false
+        };
+
+        letterEl.addEventListener("click", () => {
+          if (locked || entity.collected) return;
+          const expected = requiredLetters[letterCursor];
+          const rect = letterEl.getBoundingClientRect();
+          const cx = rect.left + rect.width / 2;
+          const cy = rect.top + rect.height / 2;
+
+          if (entity.char === expected) {
+            entity.collected = true;
+            letterEl.classList.remove("hint-pulse");
+            letterEl.classList.add("collected");
+            burstSparkles(cx, cy, ["#ffd86b", "#7ef2c4", "#ffffff"]);
+
+            // Fill slot cleanly
+            const curSlot = slotElements[letterCursor];
+            if (curSlot) {
+              curSlot.textContent = entity.char;
+              curSlot.classList.remove("next-slot");
+              curSlot.classList.add("filled");
+            }
+            letterCursor++;
+
+            if (letterCursor >= requiredLetters.length) {
+              // Phrase completed!
+              locked = true;
+              streak++;
+              updateStreakUI();
+              slotElements.forEach(s => s.classList.add("complete-glow"));
+              Sound.correct();
+              Sound.speak(getWordSay(target));
+              barEl.style.width = (((roundIdx + 1) / queue.length) * 100) + "%";
+              setTimeout(() => {
+                roundIdx++;
+                if (roundIdx >= queue.length) {
+                  Funfair.show("snowglobe", `You spelled all ${queue.length} phrases inside the snow globe!`);
+                } else {
+                  setupRound();
+                }
+              }, 1150);
+            } else {
+              Sound.letterChime(letterCursor - 1);
+              if (slotElements[letterCursor]) {
+                slotElements[letterCursor].classList.add("next-slot");
+              }
+            }
+          } else {
+            streak = 0;
+            updateStreakUI();
+            Sound.wrong();
+            entity.wrongShakeUntil = performance.now() + 420;
+          }
+        });
+
+        interior.insertBefore(letterEl, snowCanvas);
+        globeEntities.push(entity);
+      });
+    }
+
+    triggerShake(() => { locked = false; });
+  }
+
+  function switchGlobeMode(newMode) {
+    if (mode === newMode) return;
+    mode = newMode;
+    queue = shuffle(state.words);
+    roundIdx = 0;
+    streak = 0;
+    updateStreakUI();
+    Sound.pop();
+    setupRound();
+  }
+
+  modePicBtn.addEventListener("click", () => switchGlobeMode("pictures"));
+  modeLetterBtn.addEventListener("click", () => switchGlobeMode("letters"));
+
+  const onSpeak = () => { if (queue[roundIdx]) Sound.speak(getWordSay(queue[roundIdx])); };
+  const onShake = () => {
+    if (!locked) {
+      locked = true;
+      triggerShake(() => { locked = false; }, true);
+    }
+  };
+  document.getElementById("globeSpeakBtn1").addEventListener("click", onSpeak);
+  document.getElementById("globeSpeakBtn2").addEventListener("click", onSpeak);
+  document.getElementById("globeShakeBtn1").addEventListener("click", onShake);
+  document.getElementById("globeShakeBtn2").addEventListener("click", onShake);
+
+  document.getElementById("globeHintBtn").addEventListener("click", () => {
+    if (locked || mode !== "letters") return;
+    const expected = requiredLetters[letterCursor];
+    const match = globeEntities.find(e => !e.collected && e.char === expected);
+    if (match) {
+      Sound.pop();
+      match.el.classList.add("hint-pulse");
+      setTimeout(() => match.el.classList.remove("hint-pulse"), 1400);
+    }
+  });
+
+  function animateSnow(t) {
+    const w = snowCanvas.width;
+    const h = snowCanvas.height;
+    sCtx.clearRect(0, 0, w, h);
+
+    let settleProgress = 1;
+    if (isShakingPhase) {
+      const elapsed = t - settleStartTime;
+      settleProgress = Math.min(1, elapsed / SETTLE_DURATION_MS);
+      stormIntensity = Math.max(0, Math.pow(1 - settleProgress, 1.45));
+
+      if (settleProgress >= 1) {
+        isShakingPhase = false;
+        globeEntities.forEach(it => { if (!it.collected) it.el.classList.add("settled"); });
+        if (onSettledCallback) {
+          const cb = onSettledCallback;
+          onSettledCallback = null;
+          cb();
+        }
+      }
+    }
+
+    const dimW = interior.clientWidth || w;
+    const dimH = interior.clientHeight || h;
+    for (const it of globeEntities) {
+      if (it.collected) continue;
+      const turmoil = stormIntensity;
+      const swirlX = Math.cos(it.orbitAng + t * 0.003 * it.orbitSpd) * it.orbitRad * turmoil;
+      const swirlY = (Math.sin(it.orbitAng + t * 0.0026 * it.orbitSpd) * it.orbitRad * 0.7 - it.liftY) * turmoil;
+      const px = Math.max(14, Math.min(86, it.targetX + swirlX));
+      const py = Math.max(15, Math.min(84, it.targetY + swirlY));
+      const wrongDx = (t < it.wrongShakeUntil) ? Math.sin(t * 0.05) * 9 : 0;
+
+      if (it.isCard) {
+        const isFound = it.el.classList.contains("found");
+        if (isFound) {
+          // Straighten card upright & lift toward viewer on correct answer!
+          it.el.style.transform = `translate(${(it.targetX / 100) * dimW}px, ${(it.targetY / 100) * dimH}px) translate(-50%, -50%) perspective(420px) rotateX(0deg) rotateY(0deg) rotateZ(0deg) scale(1.36)`;
+        } else {
+          const rx = it.restRx + it.tumbleX * turmoil;
+          const ry = it.restRy + it.tumbleY * turmoil;
+          const rz = it.restRz + it.spin * turmoil;
+          const sc = 0.86 + 0.14 * (1 - turmoil);
+          it.el.style.transform = `translate(${(px / 100) * dimW + wrongDx}px, ${(py / 100) * dimH}px) translate(-50%, -50%) perspective(420px) rotateX(${rx.toFixed(1)}deg) rotateY(${ry.toFixed(1)}deg) rotateZ(${rz.toFixed(1)}deg) scale(${sc.toFixed(3)})`;
+        }
+      } else {
+        const rot = it.spin * turmoil;
+        const sc = 0.86 + 0.14 * (1 - turmoil);
+        it.el.style.transform = `translate(${(px / 100) * dimW + wrongDx}px, ${(py / 100) * dimH}px) translate(-50%, -50%) rotate(${rot}deg) scale(${sc})`;
+      }
+      it.el.style.opacity = String(0.32 + 0.68 * (1 - turmoil * 0.8));
+    }
+
+    if (stormIntensity > 0.015) {
+      const cx = w / 2, cy = h / 2;
+      sCtx.fillStyle = `rgba(232, 246, 255, ${stormIntensity * 0.78})`;
+      sCtx.fillRect(0, 0, w, h);
+
+      for (const puff of cloudPuffs) {
+        const px = cx + Math.cos(puff.ang + t * puff.spd) * puff.orbit * (0.4 + stormIntensity * 0.8);
+        const py = cy + Math.sin(puff.ang + t * puff.spd * 1.15) * puff.orbit * (0.4 + stormIntensity * 0.8);
+        const g = sCtx.createRadialGradient(px, py, 0, px, py, puff.r);
+        g.addColorStop(0, `rgba(255, 255, 255, ${stormIntensity * 0.56})`);
+        g.addColorStop(0.55, `rgba(218, 240, 255, ${stormIntensity * 0.3})`);
+        g.addColorStop(1, "rgba(218, 240, 255, 0)");
+        sCtx.fillStyle = g;
+        sCtx.beginPath();
+        sCtx.arc(px, py, puff.r, 0, Math.PI * 2);
+        sCtx.fill();
+      }
+    }
+
+    for (const p of particles) {
+      p.vx = p.vx * 0.975 + Math.sin(t * 0.002 + p.phase) * (0.04 + stormIntensity * 0.14);
+      p.vy = p.vy * 0.97 + (0.35 + stormIntensity * 1.15) * 0.045;
+
+      p.x += p.vx;
+      p.y += p.vy;
+
+      if (p.y > h + 6) {
+        if (stormIntensity > 0.12 || Math.random() < 0.018) {
+          p.y = -6;
+          p.x = Math.random() * w;
+        }
+      }
+      if (p.x < -6) p.x = w + 6;
+      if (p.x > w + 6) p.x = -6;
+
+      sCtx.save();
+      sCtx.globalAlpha = p.isGlitter
+        ? (0.45 + 0.55 * Math.abs(Math.sin(t * 0.01 + p.phase)))
+        : (0.28 + stormIntensity * 0.72);
+      sCtx.fillStyle = p.color;
+      sCtx.beginPath();
+      sCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      sCtx.fill();
+      sCtx.restore();
+    }
+
+    rafId = requestAnimationFrame(animateSnow);
+  }
+
+  let started = false;
+  function startOnceLoaded() {
+    if (started || !wrapper.isConnected) return;
+    started = true;
+    initParticles();
+    setupRound();
+    rafId = requestAnimationFrame(animateSnow);
+  }
+
+  if (globeBaseImg.complete && globeBaseImg.naturalWidth > 0) {
+    requestAnimationFrame(() => setTimeout(startOnceLoaded, 120));
+  } else {
+    globeBaseImg.addEventListener("load", () => {
+      requestAnimationFrame(() => setTimeout(startOnceLoaded, 120));
+    }, { once: true });
+    setTimeout(startOnceLoaded, 1500);
+  }
+
+  const onResize = () => initParticles();
+  window.addEventListener("resize", onResize);
+
+  return () => {
+    cancelAnimationFrame(rafId);
+    window.removeEventListener("resize", onResize);
+  };
+}
+
+/* ============================================================================
+   GAME 4: DECORATE THE CHRISTMAS TREE
+   No tree highlight while dragging! Much bigger decorations with crisp terms on them!
+   Bonus: Twinkling fairy lights illuminate on the tree as you decorate!
+   ============================================================================ */
+function mountTreeGame(container) {
+  const queue = shuffle(state.words);
+  const decoOrder = shuffle(TREE_DECORATIONS);
+  let roundIdx = 0;
+  let streak = 0;
+  let locked = false;
+  let selectedChoice = null;
+  let activeDrag = null;
+
+  // Rich variety of festive Christmas tree lights (gold orbs, red/green teardrops, icy crystals, twinkling star flares!)
+  const FAIRY_LIGHTS = [
+    { x: 49, y: 17, c: "#fff3b0", type: "starburst" },
+    { x: 46, y: 23, c: "#ff4d6d", type: "teardrop" },
+    { x: 52, y: 24, c: "#ffd86b", type: "orb" },
+    { x: 48, y: 29, c: "#6fe3ff", type: "crystal" },
+    { x: 43, y: 33, c: "#ffd86b", type: "starburst" },
+    { x: 47, y: 35, c: "#43e97b", type: "teardrop" },
+    { x: 52, y: 34, c: "#ff4d6d", type: "teardrop" },
+    { x: 55, y: 38, c: "#ffd86b", type: "orb" },
+    { x: 41, y: 42, c: "#6fe3ff", type: "crystal" },
+    { x: 45, y: 44, c: "#ffd86b", type: "orb" },
+    { x: 50, y: 43, c: "#d98cff", type: "orb" },
+    { x: 54, y: 45, c: "#43e97b", type: "teardrop" },
+    { x: 58, y: 47, c: "#fff3b0", type: "starburst" },
+    { x: 39, y: 51, c: "#ff4d6d", type: "teardrop" },
+    { x: 43, y: 53, c: "#ffd86b", type: "orb" },
+    { x: 48, y: 52, c: "#6fe3ff", type: "crystal" },
+    { x: 53, y: 54, c: "#ff4d6d", type: "teardrop" },
+    { x: 57, y: 55, c: "#ffd86b", type: "orb" },
+    { x: 37, y: 60, c: "#43e97b", type: "teardrop" },
+    { x: 42, y: 61, c: "#fff3b0", type: "starburst" },
+    { x: 46, y: 62, c: "#d98cff", type: "orb" },
+    { x: 51, y: 61, c: "#ffd86b", type: "orb" },
+    { x: 56, y: 63, c: "#6fe3ff", type: "crystal" },
+    { x: 60, y: 62, c: "#ff4d6d", type: "teardrop" },
+    { x: 36, y: 69, c: "#ffd86b", type: "orb" },
+    { x: 40, y: 71, c: "#ff4d6d", type: "teardrop" },
+    { x: 45, y: 70, c: "#43e97b", type: "teardrop" },
+    { x: 49, y: 72, c: "#fff3b0", type: "starburst" },
+    { x: 54, y: 71, c: "#d98cff", type: "orb" },
+    { x: 58, y: 73, c: "#ffd86b", type: "orb" },
+    { x: 62, y: 70, c: "#6fe3ff", type: "crystal" }
+  ];
+
+  container.innerHTML = `
+    <div class="stage-wide" id="treeStage">
+      <img class="stage-bg" src="images/Christmas tree.jpg" style="object-position: center bottom;" alt="" />
+
+      <div class="game-hud-top">
+        <div class="prompt-card frost-panel">
+          <div class="prompt-thumb"><img id="treeTargetImg" alt="" /></div>
+          <div class="prompt-info">
+            <span class="prompt-label">Decorate the Tree</span>
+            <button class="speak-btn game-hear-btn" id="treeSpeakBtn">🔊 Hear Word</button>
+          </div>
+        </div>
+        <div class="hud-right-stack">
+          <div class="hud-pill frost-panel">
+            <span>🎄</span>
+            <span id="treeProgress">1 / ${queue.length}</span>
+          </div>
+          <div class="hud-pill frost-panel streak-pill" id="treeStreak"></div>
+        </div>
+      </div>
+
+      <div class="tree-drop-zone" id="treeDropZone"></div>
+      <div class="tree-lights-layer" id="treeLightsLayer">
+        <svg class="tree-garland-svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M 45 24 Q 49 28 53 24" fill="none" stroke="rgba(255,224,130,0.28)" stroke-width="0.28" />
+          <path d="M 42 35 Q 49 41 56 36" fill="none" stroke="rgba(255,224,130,0.32)" stroke-width="0.3" />
+          <path d="M 40 46 Q 49 52 58 47" fill="none" stroke="rgba(255,224,130,0.32)" stroke-width="0.3" />
+          <path d="M 38 58 Q 49 65 60 59" fill="none" stroke="rgba(255,224,130,0.34)" stroke-width="0.32" />
+          <path d="M 35 70 Q 49 77 62 70" fill="none" stroke="rgba(255,224,130,0.36)" stroke-width="0.34" />
+        </svg>
+      </div>
+      <div class="tree-placed-layer" id="treePlacedLayer"></div>
+
+      <aside class="deco-tray frost-panel">
+        <div class="deco-tray-title">Drag onto the Tree ✨</div>
+        <div class="deco-grid" id="decoGrid"></div>
+      </aside>
+
+      <div class="stage-progress-track"><div class="stage-progress-fill" id="treeBar"></div></div>
+    </div>
+  `;
+
+  const stage = document.getElementById("treeStage");
+  const dropZone = document.getElementById("treeDropZone");
+  const lightsLayer = document.getElementById("treeLightsLayer");
+  const placedLayer = document.getElementById("treePlacedLayer");
+  const decoGrid = document.getElementById("decoGrid");
+  const targetImg = document.getElementById("treeTargetImg");
+  const progressEl = document.getElementById("treeProgress");
+  const streakEl = document.getElementById("treeStreak");
+  const barEl = document.getElementById("treeBar");
+
+  document.getElementById("treeSpeakBtn").addEventListener("click", () => {
+    if (queue[roundIdx]) Sound.speak(getWordSay(queue[roundIdx]));
+  });
+
+  function updateStreakUI() {
+    if (streak >= 2) {
+      streakEl.textContent = `🔥 ${streak} Streak!`;
+      streakEl.classList.add("show");
+    } else {
+      streakEl.classList.remove("show");
+    }
+  }
+
+  let litCount = 0;
+  const lightSequence = shuffle(FAIRY_LIGHTS);
+
+  function addFairyLights(targetTotal) {
+    const capped = Math.min(targetTotal, lightSequence.length);
+    while (litCount < capped) {
+      const fl = lightSequence[litCount++];
+      const dot = document.createElement("div");
+      dot.className = `fairy-light ${fl.type}`;
+      dot.style.left = fl.x + "%";
+      dot.style.top = fl.y + "%";
+      dot.style.setProperty("--lc", fl.c);
+      dot.style.setProperty("--dur", (1.2 + Math.random() * 1.4).toFixed(2) + "s");
+      if (fl.type !== "starburst") {
+        dot.style.background = `radial-gradient(circle at 35% 30%, #ffffff 0%, ${fl.c} 55%, ${fl.c} 100%)`;
+        dot.style.boxShadow = `0 0 12px 4px ${fl.c}, 0 0 22px 6px ${fl.c}66`;
+      }
+      dot.style.animationDelay = (Math.random() * 1.8).toFixed(2) + "s";
+      lightsLayer.appendChild(dot);
+    }
+  }
+
+  function addFairyLightsForRound(completedCount) {
+    const starterLights = 10;
+    const remaining = lightSequence.length - starterLights;
+    const targetLights = starterLights + Math.round((completedCount / queue.length) * remaining);
+    addFairyLights(targetLights);
+  }
+
+  // Start with a warm scattering of twinkling multi-style lights already glowing on the tree!
+  addFairyLights(10);
+
+  function isPointOnTree(clientX, clientY) {
+    const rect = dropZone.getBoundingClientRect();
+    return clientX >= rect.left && clientX <= rect.right && clientY >= rect.top && clientY <= rect.bottom;
+  }
+
+  function placeOnTree(choiceObj, clientX, clientY) {
+    const target = queue[roundIdx];
+    if (choiceObj.wordObj.word === target.word) {
+      locked = true;
+      streak++;
+      updateStreakUI();
+      Sound.correct();
+      Sound.speak(getWordSay(target));
+
+      const stageRect = stage.getBoundingClientRect();
+      let px = ((clientX - stageRect.left) / stageRect.width) * 100;
+      let py = ((clientY - stageRect.top) / stageRect.height) * 100;
+
+      px = Math.max(32, Math.min(62, px));
+      py = Math.max(11, Math.min(86, py));
+
+      const placed = document.createElement("div");
+      placed.className = "placed-deco" + (choiceObj.deco.isPresent ? " is-present" : "");
+      placed.style.left = px + "%";
+      placed.style.top = py + "%";
+      placed.innerHTML = `<img src="${choiceObj.deco.img}" alt="${choiceObj.deco.name}" />`;
+      placedLayer.appendChild(placed);
+
+      addFairyLightsForRound(roundIdx + 1);
+      burstSparkles(clientX, clientY);
+      barEl.style.width = (((roundIdx + 1) / queue.length) * 100) + "%";
+
+      // Decoration stays on the tree and its term disappears!
+      choiceObj.el.style.opacity = "0";
+      choiceObj.el.style.pointerEvents = "none";
+
+      setTimeout(() => {
+        roundIdx++;
+        if (roundIdx >= queue.length) {
+          Funfair.show("tree", `The Christmas tree is glowing with all ${queue.length} decorations!`);
+        } else {
+          setupRound();
+        }
+      }, 780);
+    } else {
+      streak = 0;
+      updateStreakUI();
+      Sound.wrong();
+      choiceObj.el.classList.remove("wrong");
+      void choiceObj.el.offsetWidth;
+      choiceObj.el.classList.add("wrong");
+    }
+  }
+
+  // Optional tap-to-place support without highlighting the tree
+  dropZone.addEventListener("click", (e) => {
+    if (locked || !selectedChoice) return;
+    placeOnTree(selectedChoice, e.clientX, e.clientY);
+    selectedChoice = null;
+  });
+
+  function setupRound() {
+    locked = false;
+    selectedChoice = null;
+    decoGrid.innerHTML = "";
+    const target = queue[roundIdx];
+    targetImg.src = target.img;
+    targetImg.alt = target.word;
+    progressEl.textContent = `${roundIdx + 1} / ${queue.length}`;
+    barEl.style.width = ((roundIdx / queue.length) * 100) + "%";
+
+    // Assign each round a unique decoration from the 10 decorations (including present.png!)
+    // Show 4 big decorations in a spacious 2x2 grid so every ornament & term is huge and crystal clear!
+    const targetDeco = decoOrder[roundIdx % decoOrder.length];
+    const otherDecos = shuffle(TREE_DECORATIONS.filter(d => d.id !== targetDeco.id));
+    const distractors = shuffle(state.words.filter(w => w.word !== target.word)).slice(0, Math.min(3, state.words.length - 1));
+
+    const choices = [
+      { wordObj: target, deco: targetDeco },
+      ...distractors.map((w, i) => ({ wordObj: w, deco: otherDecos[i % otherDecos.length] }))
+    ];
+
+    shuffle(choices).forEach((ch) => {
+      const el = document.createElement("div");
+      el.className = "deco-choice";
+      el.innerHTML = `
+        <div class="deco-choice-img-box"><img src="${ch.deco.img}" alt="${ch.deco.name}" /></div>
+        <div class="deco-choice-term"></div>
+      `;
+      el.querySelector(".deco-choice-term").textContent = ch.wordObj.word;
+      ch.el = el;
+
+      el.addEventListener("pointerdown", (e) => {
+        if (locked) return;
+        e.preventDefault();
+        Sound.pop();
+
+        const startX = e.clientX;
+        const startY = e.clientY;
+        let moved = false;
+
+        const ghost = document.createElement("div");
+        ghost.className = "drag-ghost";
+        ghost.innerHTML = `
+          <img src="${ch.deco.img}" alt="" />
+          <div class="deco-choice-term"></div>
+        `;
+        ghost.querySelector(".deco-choice-term").textContent = ch.wordObj.word;
+        ghost.style.left = startX + "px";
+        ghost.style.top = startY + "px";
+        document.body.appendChild(ghost);
+        el.style.opacity = "0.35";
+
+        activeDrag = { ghost, el };
+
+        function onMove(ev) {
+          if (Math.hypot(ev.clientX - startX, ev.clientY - startY) > 6) moved = true;
+          ghost.style.left = ev.clientX + "px";
+          ghost.style.top = ev.clientY + "px";
+        }
+
+        function onUp(ev) {
+          window.removeEventListener("pointermove", onMove);
+          window.removeEventListener("pointerup", onUp);
+          window.removeEventListener("pointercancel", onUp);
+          ghost.remove();
+          el.style.opacity = "1";
+          activeDrag = null;
+
+          if (!moved) {
+            decoGrid.querySelectorAll(".deco-choice").forEach(c => c.classList.remove("selected"));
+            el.classList.add("selected");
+            selectedChoice = ch;
+            return;
+          }
+
+          if (isPointOnTree(ev.clientX, ev.clientY)) {
+            placeOnTree(ch, ev.clientX, ev.clientY);
+          }
+        }
+
+        window.addEventListener("pointermove", onMove);
+        window.addEventListener("pointerup", onUp);
+        window.addEventListener("pointercancel", onUp);
+      });
+
+      decoGrid.appendChild(el);
+    });
+  }
+
+  setupRound();
+
+  return () => {
+    if (activeDrag && activeDrag.ghost) activeDrag.ghost.remove();
+  };
+}
+
+/* ============================================================================
+   NAVIGATION & ROUTING
+   ============================================================================ */
+function updateNavBadges() {
+  document.querySelectorAll("#stepNav .nav-btn").forEach(btn => {
+    const s = btn.dataset.step;
+    btn.classList.toggle("active", s === state.currentStep);
+    btn.classList.toggle("completed", state.completedSteps.has(s));
+  });
+}
+
+function switchStep(stepName) {
+  if (state.cleanupCurrentGame) {
+    state.cleanupCurrentGame();
+    state.cleanupCurrentGame = null;
+  }
+  state.currentStep = stepName;
+  updateNavBadges();
+
+  const shell = document.getElementById("stageShell");
+  shell.innerHTML = "";
+
+  if (state.words.length === 0) {
+    shell.innerHTML = `<div class="frost-panel" style="padding:28px; border-radius:20px; text-align:center; align-self:center;">No words loaded! Open Teacher Mode to add words.</div>`;
+    return;
+  }
+
+  if (stepName === "flashcards") state.cleanupCurrentGame = mountFlashcards(shell);
+  else if (stepName === "snowflakes") state.cleanupCurrentGame = mountSnowflakesGame(shell);
+  else if (stepName === "frost") state.cleanupCurrentGame = mountFrostGame(shell);
+  else if (stepName === "snowglobe") state.cleanupCurrentGame = mountSnowGlobeGame(shell);
+  else if (stepName === "tree") state.cleanupCurrentGame = mountTreeGame(shell);
+}
+
+document.querySelectorAll("#stepNav .nav-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    Funfair.hide();
+    switchStep(btn.dataset.step);
+  });
+});
+
+/* ============================================================================
+   TOP BAR CONTROLS
+   ============================================================================ */
+const soundToggleBtn = document.getElementById("soundToggleBtn");
+soundToggleBtn.addEventListener("click", () => {
+  state.soundEnabled = !state.soundEnabled;
+  soundToggleBtn.textContent = state.soundEnabled ? "🔊" : "🔇";
+  if (!state.soundEnabled && "speechSynthesis" in window) window.speechSynthesis.cancel();
+});
+
+const fullscreenBtn = document.getElementById("fullscreenBtn");
+fullscreenBtn.addEventListener("click", () => {
+  if (!document.fullscreenElement) {
+    document.documentElement.requestFullscreen?.().catch(() => {});
+  } else {
+    document.exitFullscreen?.().catch(() => {});
+  }
+});
+document.addEventListener("fullscreenchange", () => {
+  fullscreenBtn.textContent = document.fullscreenElement ? "✕⛶" : "⛶";
+});
+
+/* ============================================================================
+   TEACHER MODE + JSON IMPORT / EXPORT
+   ============================================================================ */
+const teacherModal = document.getElementById("teacherModal");
+const topicInput = document.getElementById("topicInput");
+const teacherWordList = document.getElementById("teacherWordList");
+const wordCountBadge = document.getElementById("wordCountBadge");
+const newWordInput = document.getElementById("newWordInput");
+const newSayInput = document.getElementById("newSayInput");
+const newImgInput = document.getElementById("newImgInput");
+const newImgStatus = document.getElementById("newImgStatus");
+const addWordBtn = document.getElementById("addWordBtn");
+
+let pendingNewImgData = "";
+
+function readImageFileResized(file, maxDim = 512) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = reject;
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+        const w = Math.round(img.width * scale);
+        const h = Math.round(img.height * scale);
+        const c = document.createElement("canvas");
+        c.width = w;
+        c.height = h;
+        const cctx = c.getContext("2d");
+        cctx.drawImage(img, 0, 0, w, h);
+        const isPng = file.type === "image/png" || file.type === "image/webp" || file.name.toLowerCase().endsWith(".png");
+        resolve(c.toDataURL(isPng ? "image/png" : "image/jpeg", 0.86));
+      };
+      img.onerror = () => resolve(reader.result);
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+function renderTeacherList() {
+  topicInput.value = state.topic;
+  wordCountBadge.textContent = `(${state.words.length} / ${MAX_WORDS} words)`;
+  addWordBtn.disabled = state.words.length >= MAX_WORDS;
+  addWordBtn.style.opacity = state.words.length >= MAX_WORDS ? "0.45" : "1";
+
+  teacherWordList.innerHTML = "";
+  state.words.forEach((item, index) => {
+    const row = document.createElement("div");
+    row.className = "word-row";
+    row.innerHTML = `
+      <label class="word-row-img" title="Click to change image">
+        <img src="${item.img}" alt="${item.word}" />
+        <input type="file" accept="image/*" style="display:none;" />
+      </label>
+      <div class="word-row-fields">
+        <input type="text" class="frost-input w-term" value="" placeholder="Word or phrase" />
+        <input type="text" class="frost-input w-say" value="" placeholder="Pronunciation" />
+      </div>
+      <div class="word-row-actions">
+        <button class="mini-btn w-speak" title="Test pronunciation">🔊</button>
+        <button class="mini-btn danger w-del" title="Remove word">🗑</button>
+      </div>
+    `;
+    const termInp = row.querySelector(".w-term");
+    const sayInp = row.querySelector(".w-say");
+    const imgInp = row.querySelector("input[type=file]");
+    termInp.value = item.word;
+    sayInp.value = item.say || item.word;
+
+    termInp.addEventListener("change", () => {
+      const val = termInp.value.trim();
+      if (val) {
+        item.word = val;
+        if (!sayInp.value.trim()) item.say = val;
+        saveState();
+      }
+    });
+    sayInp.addEventListener("change", () => {
+      item.say = sayInp.value.trim() || item.word;
+      saveState();
+    });
+    imgInp.addEventListener("change", async () => {
+      const file = imgInp.files[0];
+      if (!file) return;
+      item.img = await readImageFileResized(file);
+      row.querySelector("img").src = item.img;
+      saveState();
+      showToast(`Updated image for "${item.word}"`);
+    });
+    row.querySelector(".w-speak").addEventListener("click", () => Sound.speak(getWordSay(item)));
+    row.querySelector(".w-del").addEventListener("click", () => {
+      if (state.words.length <= 2) {
+        showToast("Keep at least 2 words for the games!");
+        return;
+      }
+      state.words.splice(index, 1);
+      saveState();
+      renderTeacherList();
+    });
+    teacherWordList.appendChild(row);
+  });
+}
+
+topicInput.addEventListener("change", () => {
+  state.topic = topicInput.value.trim() || "Winter Vocabulary";
+  saveState();
+});
+
+newImgInput.addEventListener("change", async () => {
+  const file = newImgInput.files[0];
+  if (!file) return;
+  pendingNewImgData = await readImageFileResized(file);
+  newImgStatus.textContent = "✓ " + file.name;
+});
+
+addWordBtn.addEventListener("click", () => {
+  if (state.words.length >= MAX_WORDS) {
+    showToast(`Maximum ${MAX_WORDS} words allowed!`);
+    return;
+  }
+  const word = newWordInput.value.trim();
+  if (!word) {
+    showToast("Please enter a word or phrase.");
+    return;
+  }
+  if (!pendingNewImgData) {
+    showToast("Please choose an image for the word.");
+    return;
+  }
+  state.words.push({
+    word,
+    say: newSayInput.value.trim() || word,
+    emoji: "❄️",
+    img: pendingNewImgData
+  });
+  newWordInput.value = "";
+  newSayInput.value = "";
+  newImgInput.value = "";
+  pendingNewImgData = "";
+  newImgStatus.textContent = "";
+  saveState();
+  renderTeacherList();
+  showToast(`Added "${word}"!`);
+});
+
+document.getElementById("resetPluralsBtn").addEventListener("click", () => {
+  state.topic = DEFAULT_PLURALS.topic;
+  state.words = JSON.parse(JSON.stringify(DEFAULT_PLURALS.words));
+  saveState();
+  renderTeacherList();
+  showToast("Loaded built-in Plurals set (10 words)!");
+});
+
+document.getElementById("importJsonInput").addEventListener("change", (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const data = JSON.parse(reader.result);
+      let rawList = [];
+      let topic = file.name.replace(/\.json$/i, "");
+
+      if (Array.isArray(data)) {
+        rawList = data;
+      } else if (data && typeof data === "object") {
+        topic = data.topic || data.title || data.name || topic;
+        rawList = data.words || data.items || data.vocabulary || data.cards || [];
+      }
+
+      const normalized = rawList
+        .map(entry => {
+          const word = (entry.word || entry.term || entry.text || entry.label || "").toString().trim();
+          const say = (entry.say || entry.pronunciation || word).toString().trim();
+          const img = entry.img || entry.image || entry.src || entry.picture || "";
+          const emoji = entry.emoji || "❄️";
+          return { word, say, emoji, img };
+        })
+        .filter(x => x.word && x.img);
+
+      if (normalized.length === 0) {
+        showToast("No valid words with images found in JSON.");
+        return;
+      }
+
+      const trimmed = normalized.length > MAX_WORDS;
+      state.topic = topic;
+      state.words = normalized.slice(0, MAX_WORDS);
+      saveState();
+      renderTeacherList();
+      showToast(trimmed
+        ? `Imported first ${MAX_WORDS} words from "${topic}" (max ${MAX_WORDS}).`
+        : `Imported ${state.words.length} words from "${topic}"!`);
+    } catch (err) {
+      showToast("Invalid JSON file.");
+    }
+    e.target.value = "";
+  };
+  reader.readAsText(file);
+});
+
+document.getElementById("exportJsonBtn").addEventListener("click", () => {
+  const payload = {
+    topic: state.topic,
+    words: state.words.map(w => ({
+      word: w.word,
+      say: w.say || w.word,
+      emoji: w.emoji || "❄️",
+      img: w.img
+    }))
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `${state.topic.toLowerCase().replace(/[^a-z0-9]+/g, "_") || "vocabulary"}.json`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  showToast("Exported JSON file!");
+});
+
+document.getElementById("hearWordHelperToggle").addEventListener("change", (e) => {
+  state.showHearWordHelper = e.target.checked;
+  syncHearWordHelperUI();
+  saveState(false);
+  showToast(state.showHearWordHelper
+    ? '"Hear Word" helper button enabled for games!'
+    : '"Hear Word" helper button hidden in games.');
+});
+
+document.getElementById("teacherBtn").addEventListener("click", () => {
+  teacherDirty = false;
+  syncHearWordHelperUI();
+  renderTeacherList();
+  teacherModal.classList.add("open");
+});
+
+document.getElementById("closeTeacherBtn").addEventListener("click", () => {
+  teacherModal.classList.remove("open");
+  if (teacherDirty) switchStep(state.currentStep);
+});
+
+teacherModal.addEventListener("click", (e) => {
+  if (e.target === teacherModal) {
+    teacherModal.classList.remove("open");
+    if (teacherDirty) switchStep(state.currentStep);
+  }
+});
+
+/* ============================================================================
+   BOOT
+   ============================================================================ */
+loadSavedState();
+syncHearWordHelperUI();
+updateTopicDisplay();
+switchStep("flashcards");
+setTimeout(preloadAssets, 300);
+</script>
+</body>
+</html>
