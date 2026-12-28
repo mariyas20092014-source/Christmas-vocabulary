@@ -1,0 +1,53 @@
+{
+  "topic": "animals",
+  "words": [
+    {
+      "word": "climb",
+      "say": "climb",
+      "emoji": "❄️",
+      "img": "animals3/climb.png"
+    },
+    {
+      "word": "crawl",
+      "say": "crawl",
+      "emoji": "❄️",
+      "img": "animals3/crawl.png"
+    },
+    {
+      "word": "parrot",
+      "say": "parrot",
+      "emoji": "❄️",
+      "img": "animals3/parrot.png"
+    },
+    {
+      "word": "seahorse",
+      "say": "seahorse",
+      "emoji": "❄️",
+      "img": "animals3/seahorse.png"
+    },
+    {
+      "word": "spider",
+      "say": "spider",
+      "emoji": "❄️",
+      "img": "animals3/spider.png"
+    },
+    {
+      "word": "talk",
+      "say": "talk",
+      "emoji": "❄️",
+      "img": "animals3/talk.png"
+    },
+    {
+      "word": "tortoise",
+      "say": "tortoise",
+      "emoji": "❄️",
+      "img": "animals3/tortoise.png"
+    },
+    {
+      "word": "walk",
+      "say": "walk",
+      "emoji": "❄️",
+      "img": "animals3/walk.png"
+    }
+  ]
+}
